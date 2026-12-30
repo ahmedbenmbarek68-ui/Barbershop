@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Edam Barber" />
+  <title>BARBER SHOP - Edam Masmoudi</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Arabic & Latin Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- QRCode.js for Admin QR Code Generator -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            tajawal: ['Tajawal', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0a0a0a',
+            card: '#141414',
+            elevated: '#1b1b1e',
+            gold: {
+              300: '#f3d57c',
+              400: '#e5be52',
+              500: '#d4af37',
+              600: '#b38b22',
+              700: '#8a6914',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background-color: #0a0a0a;
+      color: #f4f4f5;
+      overflow-x: hidden;
+    }
+    .gold-text {
+      background: linear-gradient(135deg, #f9e6a2 0%, #d4af37 50%, #9c7618 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .luxury-card {
+      background: linear-gradient(160deg, #161618 0%, #111113 100%);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 1.25rem;
+    }
+    .gold-btn {
+      background: linear-gradient(135deg, #edd072 0%, #d4af37 55%, #b38b22 100%);
+      color: #0a0a0a;
+      font-weight: 800;
+      transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    }
+    .gold-btn:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.28);
+    }
+    .gold-btn:active { transform: scale(0.98); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-toast { animation: toastIn 0.26s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen bg-obsidian text-zinc-100 selection:bg-gold-500/30 selection:text-gold-300">
+
+  <!-- Toast Notifications Container -->
+  <div id="toast-container" class="fixed top-4 left-4 right-4 sm:left-auto sm:right-6 z-50 flex flex-col gap-2.5 max-w-md pointer-events-none"></div>
+
+  <!-- =========================================================
+       1. CUSTOMER VIEW (ZERO links or mentions of Admin)
+       ========================================================= -->
+  <div id="client-view" class="min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 backdrop-blur-xl bg-obsidian/90 border-b border-gold-500/20">
+      <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="openAdminSecret()" aria-label="BARBER SHOP" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-700 p-[1.5px] shrink-0 cursor-pointer">
+            <div class="w-full h-full rounded-2xl bg-card flex items-center justify-center text-gold-400 text-lg font-black">
+              ✂
+            </div>
+          </button>
+          <div>
+            <h1 id="client-shop-name" class="text-sm sm:text-lg font-black gold-text leading-tight">
+              BARBER SHOP - Edam Masmoudi
+            </h1>
+            <p class="text-[11px] text-zinc-400 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="client-address-subtitle"></span>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleLang()" id="lang-toggle-client" class="px-2.5 py-2 rounded-xl bg-card border border-gold-500/35 text-xs font-black text-gold-300 hover:bg-gold-500/15 transition">
+            AR
+          </button>
+          <button onclick="openPwaModal()" id="client-install-btn" class="px-3 py-2 rounded-xl bg-card border border-gold-500/25 text-xs font-bold text-gold-300 hover:bg-gold-500/10 transition hidden sm:inline-flex items-center gap-1">
+            📱 Installer
+          </button>
+          <button onclick="requestNotificationPermission('client')" class="p-2 rounded-xl bg-card border border-zinc-800 text-zinc-300 hover:text-gold-400 hover:border-gold-500/30 transition" title="Notifications">
+            🔔
+          </button>
+        </div>
+      </div>
+
+      <!-- Customer Tabs -->
+      <div class="max-w-5xl mx-auto px-4 pb-2.5 flex items-center gap-2 overflow-x-auto">
+        <button id="client-tab-book" onclick="switchClientTab('book')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-extrabold bg-gold-500 text-obsidian transition whitespace-nowrap">
+          Réserver
+        </button>
+        <button id="client-tab-reviews" onclick="switchClientTab('reviews')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-extrabold bg-card text-zinc-300 border border-zinc-800 hover:border-gold-500/30 transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+          <span id="client-tab-reviews-label">Avis clients</span>
+          <span id="client-avg-badge" class="text-gold-400 font-black">★ 5.0</span>
+        </button>
+        <button id="client-tab-my" onclick="switchClientTab('my')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-extrabold bg-card text-zinc-300 border border-zinc-800 hover:border-gold-500/30 transition flex items-center justify-center gap-2 whitespace-nowrap">
+          <span id="client-tab-my-label">Mes rendez-vous</span>
+          <span id="my-bookings-badge" class="px-1.5 py-0.5 rounded-full bg-gold-500 text-obsidian text-[10px] font-black">0</span>
+        </button>
+        <button onclick="openPwaModal()" class="sm:hidden px-3 py-2 rounded-xl text-xs font-bold bg-card text-gold-300 border border-gold-500/25 shrink-0">
+          📱
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Client Container -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-7">
+      <!-- PWA Banner -->
+      <div id="pwa-banner" class="luxury-card p-3.5 flex items-center justify-between gap-3 border-gold-500/30">
+        <div class="flex items-center gap-3 text-xs">
+          <span class="text-xl">📲</span>
+          <div>
+            <p id="pwa-banner-title" class="font-bold text-gold-300"></p>
+            <p id="pwa-banner-desc" class="text-zinc-400 text-[11px]"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="openPwaModal()" id="pwa-how-btn" class="px-3 py-1.5 rounded-lg bg-gold-500/20 text-gold-300 text-xs font-bold"></button>
+          <button onclick="document.getElementById('pwa-banner').classList.add('hidden')" class="text-zinc-500 hover:text-zinc-300 px-1">✕</button>
+        </div>
+      </div>
+
+      <!-- TAB: BOOKING -->
+      <div id="client-panel-book" class="space-y-8">
+        <!-- Hero Section -->
+        <section class="relative overflow-hidden rounded-3xl border border-gold-500/30 bg-gradient-to-br from-card via-obsidian to-[#171309] p-6 sm:p-9">
+          <div class="max-w-2xl space-y-3">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/15 border border-gold-500/30 text-gold-300 text-[11px] font-bold">
+              <span id="hero-badge"></span>
+            </span>
+            <h2 id="hero-title" class="text-2xl sm:text-4xl font-black text-white leading-snug"></h2>
+            <p id="hero-subtitle" class="text-zinc-400 text-sm sm:text-base leading-relaxed"></p>
+            <div class="flex flex-wrap items-center gap-3 pt-2 text-xs text-zinc-300">
+              <span id="hero-hours" class="px-3 py-1.5 rounded-xl bg-obsidian/80 border border-zinc-800"></span>
+              <span id="hero-phone" class="px-3 py-1.5 rounded-xl bg-obsidian/80 border border-zinc-800"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 1: Services -->
+        <section class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg sm:text-xl font-black text-white flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-gold-500/20 text-gold-400 text-xs flex items-center justify-center font-black">1</span>
+              <span id="services-heading"></span>
+            </h3>
+            <span id="services-count-label" class="text-xs text-zinc-400"></span>
+          </div>
+          <div id="client-services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- Step 2: Booking Form -->
+        <section id="booking-section" class="luxury-card p-5 sm:p-7 space-y-5">
+          <div class="flex items-center justify-between border-b border-zinc-800/80 pb-4">
+            <h3 class="text-lg sm:text-xl font-black text-white flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-gold-500/20 text-gold-400 text-xs flex items-center justify-center font-black">2</span>
+              <span id="booking-heading"></span>
+            </h3>
+          </div>
+
+          <form id="booking-form" onsubmit="submitBooking(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label id="lbl-booking-service" class="block text-xs font-bold text-zinc-300 mb-1.5"></label>
+              <select id="booking-service" required onchange="renderTimeSlots()"
+                class="w-full px-4 py-3 rounded-xl bg-obsidian border border-zinc-800 focus:border-gold-500 focus:outline-none text-sm text-white"></select>
+            </div>
+
+            <div>
+              <label id="lbl-booking-barber" class="block text-xs font-bold text-zinc-300 mb-1.5"></label>
+              <select id="booking-barber" required onchange="renderTimeSlots()"
+                class="w-full px-4 py-3 rounded-xl bg-obsidian border border-zinc-800 focus:border-gold-500 focus:outline-none text-sm text-white"></select>
+            </div>
+
+            <div>
+              <label id="lbl-booking-date" class="block text-xs font-bold text-zinc-300 mb-1.5"></label>
+              <input id="booking-date" type="date" required onchange="renderTimeSlots()"
+                class="w-full px-4 py-3 rounded-xl bg-obsidian border border-zinc-800 focus:border-gold-500 focus:outline-none text-sm text-white" />
+            </div>
+
+            <div>
+              <label id="lbl-client-name" class="block text-xs font-bold text-zinc-300 mb-1.5"></label>
+              <input id="client-name" type="text" required
+                class="w-full px-4 py-3 rounded-xl bg-obsidian border border-zinc-800 focus:border-gold-500 focus:outline-none text-sm text-white" />
+            </div>
+
+            <div class="md:col-span-2">
+              <label id="lbl-client-phone" class="block text-xs font-bold text-zinc-300 mb-1.5"></label>
+              <input id="client-phone" type="tel" required
+                class="w-full px-4 py-3 rounded-xl bg-obsidian border border-zinc-800 focus:border-gold-500 focus:outline-none text-sm text-white" />
+            </div>
+
+            <div class="md:col-span-2">
+              <label id="lbl-time-slots" class="block text-xs font-bold text-zinc-300 mb-2"></label>
+              <div id="time-slots-container" class="flex flex-wrap gap-2"></div>
+              <p id="day-off-warning" class="hidden text-xs text-rose-400 font-bold mt-2"></p>
+            </div>
+
+            <div class="md:col-span-2 pt-3 border-t border-zinc-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div id="booking-summary" class="text-xs sm:text-sm text-zinc-300"></div>
+              <button type="submit" class="gold-btn px-7 py-3.5 rounded-2xl text-sm sm:text-base flex items-center justify-center gap-2">
+                <span id="btn-submit-booking"></span>
+                <span>✦</span>
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <!-- TAB: MY BOOKINGS -->
+      <div id="client-panel-my" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 id="my-bookings-heading" class="text-lg font-black text-gold-300"></h3>
+          <span id="my-bookings-live" class="text-xs text-zinc-400"></span>
+        </div>
+        <div id="client-my-bookings-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- TAB: CUSTOMER REVIEWS & STAR RATINGS -->
+      <div id="client-panel-reviews" class="hidden space-y-6">
+        <section class="luxury-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5 border-gold-500/30">
+          <div class="space-y-1.5">
+            <span id="reviews-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/15 border border-gold-500/30 text-gold-300 text-[11px] font-bold"></span>
+            <h3 id="reviews-heading" class="text-xl sm:text-2xl font-black text-white"></h3>
+            <p id="reviews-sub" class="text-xs text-zinc-400"></p>
+          </div>
+          <div class="flex items-center gap-4 bg-obsidian/80 border border-gold-500/25 rounded-2xl px-5 py-4 shrink-0">
+            <div class="text-center">
+              <p id="reviews-avg-score" class="text-4xl font-black gold-text leading-none">5.0</p>
+              <p id="reviews-out-of" class="text-[11px] text-zinc-400 mt-1"></p>
+            </div>
+            <div class="h-10 w-[1px] bg-zinc-800"></div>
+            <div class="space-y-1">
+              <div id="reviews-avg-stars" class="flex items-center gap-0.5 text-lg text-gold-400"></div>
+              <p id="reviews-total-count" class="text-xs text-zinc-300 font-bold"></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="luxury-card p-5 sm:p-6 space-y-4">
+          <h4 id="add-review-heading" class="text-base sm:text-lg font-black text-gold-300"></h4>
+          <form id="review-form" onsubmit="submitReview(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label id="lbl-rev-name" class="block text-xs font-bold text-zinc-300 mb-1.5"></label>
+                <input id="rev-name" type="text" required
+                  class="w-full px-4 py-3 rounded-xl bg-obsidian border border-zinc-800 focus:border-gold-500 focus:outline-none text-sm text-white" />
+              </div>
+              <div>
+                <label id="lbl-rev-barber" class="block text-xs font-bold text-zinc-300 mb-1.5"></label>
+                <select id="rev-barber"
+                  class="w-full px-4 py-3 rounded-xl bg-obsidian border border-zinc-800 focus:border-gold-500 focus:outline-none text-sm text-white"></select>
+              </div>
+            </div>
+
+            <div>
+              <label id="lbl-rev-stars" class="block text-xs font-bold text-zinc-300 mb-2"></label>
+              <div id="star-picker" class="flex items-center gap-2" onmouseleave="hoverStars(0)">
+                <button type="button" data-star="1" onmouseenter="hoverStars(1)" onclick="setReviewRating(1)" class="star-btn text-3xl text-zinc-700 transition transform hover:scale-110">★</button>
+                <button type="button" data-star="2" onmouseenter="hoverStars(2)" onclick="setReviewRating(2)" class="star-btn text-3xl text-zinc-700 transition transform hover:scale-110">★</button>
+                <button type="button" data-star="3" onmouseenter="hoverStars(3)" onclick="setReviewRating(3)" class="star-btn text-3xl text-zinc-700 transition transform hover:scale-110">★</button>
+                <button type="button" data-star="4" onmouseenter="hoverStars(4)" onclick="setReviewRating(4)" class="star-btn text-3xl text-zinc-700 transition transform hover:scale-110">★</button>
+                <button type="button" data-star="5" onmouseenter="hoverStars(5)" onclick="setReviewRating(5)" class="star-btn text-3xl text-zinc-700 transition transform hover:scale-110">★</button>
+                <span id="star-picker-label" class="text-xs font-bold text-gold-300 mx-2"></span>
+              </div>
+            </div>
+
+            <div>
+              <label id="lbl-rev-comment" class="block text-xs font-bold text-zinc-300 mb-1.5"></label>
+              <textarea id="rev-comment" rows="3" required
+                class="w-full px-4 py-3 rounded-xl bg-obsidian border border-zinc-800 focus:border-gold-500 focus:outline-none text-sm text-white resize-none"></textarea>
+            </div>
+
+            <button type="submit" class="gold-btn px-7 py-3 rounded-2xl text-sm flex items-center gap-2">
+              <span id="btn-submit-review"></span>
+              <span>★</span>
+            </button>
+          </form>
+        </section>
+
+        <section class="space-y-3">
+          <h4 id="latest-reviews-heading" class="text-base font-black text-white"></h4>
+          <div id="client-reviews-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Customer Footer (NO Admin Links) -->
+    <footer class="border-t border-zinc-900 bg-card/60 py-6 px-4 text-center text-xs text-zinc-500">
+      <p id="client-footer-text"></p>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       2. SECRET ADMIN PANEL (#admin)
+       ========================================================= -->
+  <div id="admin-view" class="hidden min-h-screen flex flex-col">
+    <!-- Admin Login -->
+    <div id="admin-login-screen" class="flex-1 flex items-center justify-center p-4">
+      <div class="luxury-card w-full max-w-md p-7 space-y-6">
+        <div class="flex justify-end">
+          <button type="button" onclick="toggleLang()" id="lang-toggle-login" class="px-2.5 py-1 rounded-lg bg-obsidian border border-gold-500/35 text-xs font-black text-gold-300">
+            AR
+          </button>
+        </div>
+        <div class="text-center space-y-2">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-gold-500/15 border border-gold-500/40 flex items-center justify-center text-2xl">
+            🔐
+          </div>
+          <h1 id="admin-login-title" class="text-xl font-black gold-text"></h1>
+          <p id="admin-login-sub" class="text-xs text-zinc-400"></p>
+        </div>
+
+        <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+          <div>
+            <label id="lbl-admin-user" class="block text-xs font-bold text-zinc-300 mb-1.5"></label>
+            <input type="text" value="Edam Masmoudi" readonly
+              class="w-full px-4 py-3 rounded-xl bg-obsidian/70 border border-zinc-800 text-sm text-gold-300 font-bold" />
+          </div>
+          <div>
+            <label id="lbl-admin-pass" class="block text-xs font-bold text-zinc-300 mb-1.5"></label>
+            <input id="admin-password-input" type="password" required
+              class="w-full px-4 py-3 rounded-xl bg-obsidian border border-zinc-800 focus:border-gold-500 focus:outline-none text-sm text-white" />
+          </div>
+          <p id="admin-login-error" class="hidden text-xs text-rose-400 font-bold"></p>
+          <button type="submit" id="btn-admin-login" class="w-full gold-btn py-3.5 rounded-2xl text-sm"></button>
+        </form>
+
+        <div class="pt-3 border-t border-zinc-800/80 flex items-center justify-between text-[11px] text-zinc-500">
+          <span><span id="lbl-default-pass"></span> <code class="text-gold-400">edam2026</code></span>
+          <button onclick="exitAdmin()" id="btn-exit-admin" class="text-zinc-400 hover:text-gold-300"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="hidden flex-1 flex flex-col">
+      <header class="sticky top-0 z-30 backdrop-blur-xl bg-obsidian/90 border-b border-gold-500/25">
+        <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gold-500/20 border border-gold-500/40 flex items-center justify-center text-lg">👑</div>
+            <div>
+              <h1 id="admin-dash-title" class="text-sm sm:text-base font-black gold-text"></h1>
+              <p id="admin-dash-sub" class="text-[11px] text-zinc-400"></p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleLang()" id="lang-toggle-admin" class="px-2.5 py-2 rounded-xl bg-card border border-gold-500/35 text-xs font-black text-gold-300">
+              AR
+            </button>
+            <button onclick="openQrModal()" id="btn-admin-qr" class="px-3 py-2 rounded-xl bg-gold-500/15 border border-gold-500/35 text-xs font-bold text-gold-300 hover:bg-gold-500/25"></button>
+            <button onclick="requestNotificationPermission('admin')" id="btn-admin-notif" class="px-3 py-2 rounded-xl bg-card border border-zinc-800 text-xs font-bold text-zinc-200 hover:border-gold-500/35"></button>
+            <button onclick="logoutAdmin()" id="btn-admin-logout" class="px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs font-bold text-rose-300 hover:bg-rose-500/25"></button>
+          </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 pb-2.5 flex items-center gap-2 overflow-x-auto">
+          <button data-tab="overview" onclick="switchAdminTab('overview')" id="atab-overview" class="admin-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-gold-500 text-obsidian"></button>
+          <button data-tab="services" onclick="switchAdminTab('services')" id="atab-services" class="admin-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-card text-zinc-300"></button>
+          <button data-tab="barbers" onclick="switchAdminTab('barbers')" id="atab-barbers" class="admin-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-card text-zinc-300"></button>
+          <button data-tab="reviews" onclick="switchAdminTab('reviews')" id="atab-reviews" class="admin-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-card text-zinc-300 flex items-center gap-1.5">
+            <span id="atab-reviews-label"></span>
+            <span id="admin-new-review-badge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black"></span>
+          </button>
+          <button data-tab="clients" onclick="switchAdminTab('clients')" id="atab-clients" class="admin-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-card text-zinc-300"></button>
+          <button data-tab="hours" onclick="switchAdminTab('hours')" id="atab-hours" class="admin-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-card text-zinc-300"></button>
+          <button data-tab="content" onclick="switchAdminTab('content')" id="atab-content" class="admin-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-card text-zinc-300"></button>
+          <button data-tab="settings" onclick="switchAdminTab('settings')" id="atab-settings" class="admin-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-card text-zinc-300"></button>
+        </div>
+      </header>
+
+      <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+        <!-- TAB: Overview & Bookings -->
+        <section id="tab-overview" class="admin-panel space-y-6">
+          <div class="grid grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-4">
+            <div class="luxury-card p-4">
+              <p id="slbl-today" class="text-[11px] text-zinc-400"></p>
+              <p id="stat-today" class="text-2xl font-black text-gold-400 mt-1">0</p>
+            </div>
+            <div class="luxury-card p-4">
+              <p id="slbl-clients" class="text-[11px] text-zinc-400"></p>
+              <p id="stat-clients" class="text-2xl font-black text-white mt-1">0</p>
+            </div>
+            <div class="luxury-card p-4">
+              <p id="slbl-pending" class="text-[11px] text-zinc-400"></p>
+              <p id="stat-pending" class="text-2xl font-black text-amber-400 mt-1">0</p>
+            </div>
+            <div class="luxury-card p-4">
+              <p id="slbl-accepted" class="text-[11px] text-zinc-400"></p>
+              <p id="stat-accepted" class="text-2xl font-black text-emerald-400 mt-1">0</p>
+            </div>
+            <div class="luxury-card p-4">
+              <p id="slbl-rating" class="text-[11px] text-zinc-400"></p>
+              <p id="stat-rating" class="text-2xl font-black text-gold-400 mt-1">★ 0.0</p>
+            </div>
+            <div class="luxury-card p-4">
+              <p id="slbl-revenue" class="text-[11px] text-zinc-400"></p>
+              <p id="stat-revenue" class="text-2xl font-black text-gold-300 mt-1">0 DT</p>
+            </div>
+          </div>
+
+          <div class="luxury-card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h2 id="admin-bookings-heading" class="text-base sm:text-lg font-black text-white"></h2>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <button onclick="setBookingFilter('all')" id="bf-all" class="px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-200 font-bold"></button>
+                <button onclick="setBookingFilter('pending')" id="bf-pending" class="px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 font-bold"></button>
+                <button onclick="setBookingFilter('accepted')" id="bf-accepted" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold"></button>
+                <button onclick="setBookingFilter('rejected')" id="bf-rejected" class="px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 font-bold"></button>
+              </div>
+            </div>
+            <div id="admin-bookings-list" class="space-y-3"></div>
+          </div>
+        </section>
+
+        <!-- TAB: Services -->
+        <section id="tab-services" class="admin-panel hidden space-y-5">
+          <div class="luxury-card p-5 space-y-4">
+            <h2 id="admin-add-srv-heading" class="text-base font-black text-white"></h2>
+            <form onsubmit="addService(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <input id="new-srv-name" type="text" required class="px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" />
+              <input id="new-srv-price" type="number" min="1" required class="px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" />
+              <input id="new-srv-dur" type="number" min="10" step="5" value="30" required class="px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" />
+              <button type="submit" id="btn-add-srv" class="gold-btn py-2.5 rounded-xl text-sm"></button>
+            </form>
+          </div>
+          <div id="admin-services-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- TAB: Barbers -->
+        <section id="tab-barbers" class="admin-panel hidden space-y-5">
+          <div class="luxury-card p-5 space-y-4">
+            <h2 id="admin-add-brb-heading" class="text-base font-black text-white"></h2>
+            <form onsubmit="addBarber(event)" class="flex flex-col sm:flex-row gap-3">
+              <input id="new-brb-name" type="text" required class="flex-1 px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" />
+              <input id="new-brb-role" type="text" required class="flex-1 px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" />
+              <button type="submit" id="btn-add-brb" class="gold-btn px-6 py-2.5 rounded-xl text-sm"></button>
+            </form>
+          </div>
+          <div id="admin-barbers-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- TAB: Reviews (Admin) -->
+        <section id="tab-reviews" class="admin-panel hidden space-y-5">
+          <div class="luxury-card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 id="admin-reviews-heading" class="text-base sm:text-lg font-black text-white"></h2>
+                <p id="admin-reviews-summary" class="text-xs text-zinc-400 mt-0.5"></p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <button onclick="setReviewFilter(0)" id="rf-all" class="rev-filter-btn px-3 py-1.5 rounded-lg bg-gold-500 text-obsidian font-bold"></button>
+                <button onclick="setReviewFilter(5)" class="rev-filter-btn px-3 py-1.5 rounded-lg bg-zinc-800 text-gold-300 font-bold">5 ★</button>
+                <button onclick="setReviewFilter(4)" class="rev-filter-btn px-3 py-1.5 rounded-lg bg-zinc-800 text-gold-300 font-bold">4 ★</button>
+                <button onclick="setReviewFilter(3)" class="rev-filter-btn px-3 py-1.5 rounded-lg bg-zinc-800 text-gold-300 font-bold">3 ★</button>
+                <button onclick="setReviewFilter(2)" class="rev-filter-btn px-3 py-1.5 rounded-lg bg-zinc-800 text-gold-300 font-bold">2 ★</button>
+                <button onclick="setReviewFilter(1)" class="rev-filter-btn px-3 py-1.5 rounded-lg bg-zinc-800 text-gold-300 font-bold">1 ★</button>
+              </div>
+            </div>
+            <div id="admin-reviews-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+        </section>
+
+        <!-- TAB: Clients Directory -->
+        <section id="tab-clients" class="admin-panel hidden">
+          <div class="luxury-card p-5 space-y-4">
+            <h2 id="admin-clients-heading" class="text-base font-black text-white"></h2>
+            <div id="admin-clients-list" class="divide-y divide-zinc-800/80 text-sm"></div>
+          </div>
+        </section>
+
+        <!-- TAB: Working Hours -->
+        <section id="tab-hours" class="admin-panel hidden">
+          <div class="luxury-card p-6 space-y-5 max-w-2xl">
+            <h2 id="admin-hours-heading" class="text-lg font-black text-white"></h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label id="lbl-open" class="block text-xs font-bold text-zinc-300 mb-1.5"></label>
+                <input id="hours-open" type="time" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" />
+              </div>
+              <div>
+                <label id="lbl-close" class="block text-xs font-bold text-zinc-300 mb-1.5"></label>
+                <input id="hours-close" type="time" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" />
+              </div>
+              <div>
+                <label id="lbl-slot" class="block text-xs font-bold text-zinc-300 mb-1.5"></label>
+                <input id="hours-slot" type="number" min="15" step="5" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label id="lbl-days-off" class="block text-xs font-bold text-zinc-300 mb-2"></label>
+              <div id="days-off-checkboxes" class="flex flex-wrap gap-2"></div>
+            </div>
+            <button onclick="saveWorkingHours()" id="btn-save-hours" class="gold-btn px-6 py-3 rounded-xl text-sm"></button>
+          </div>
+        </section>
+
+        <!-- TAB: Page Content -->
+        <section id="tab-content" class="admin-panel hidden">
+          <div class="luxury-card p-6 space-y-4 max-w-2xl">
+            <h2 id="admin-content-heading" class="text-lg font-black text-white"></h2>
+            <p id="admin-content-sub" class="text-xs text-zinc-400"></p>
+            <div>
+              <label id="lbl-cnt-badge" class="block text-xs font-bold text-zinc-300 mb-1.5"></label>
+              <input id="cnt-badge" type="text" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" />
+            </div>
+            <div>
+              <label id="lbl-cnt-title" class="block text-xs font-bold text-zinc-300 mb-1.5"></label>
+              <input id="cnt-title" type="text" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" />
+            </div>
+            <div>
+              <label id="lbl-cnt-sub" class="block text-xs font-bold text-zinc-300 mb-1.5"></label>
+              <textarea id="cnt-subtitle" rows="3" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm resize-none"></textarea>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <label class="flex items-center justify-between p-3.5 rounded-xl bg-obsidian border border-zinc-800 cursor-pointer">
+                <span id="lbl-cnt-open" class="text-xs font-bold text-zinc-200"></span>
+                <input id="cnt-is-open" type="checkbox" class="w-4 h-4 accent-amber-500" />
+              </label>
+              <label class="flex items-center justify-between p-3.5 rounded-xl bg-obsidian border border-zinc-800 cursor-pointer">
+                <span id="lbl-cnt-pwa" class="text-xs font-bold text-zinc-200"></span>
+                <input id="cnt-show-pwa" type="checkbox" class="w-4 h-4 accent-amber-500" />
+              </label>
+            </div>
+            <button onclick="savePageContent()" id="btn-save-content" class="gold-btn px-6 py-3 rounded-xl text-sm"></button>
+          </div>
+        </section>
+
+        <!-- TAB: Settings -->
+        <section id="tab-settings" class="admin-panel hidden">
+          <div class="luxury-card p-6 space-y-4 max-w-2xl">
+            <h2 id="admin-settings-heading" class="text-lg font-black text-white"></h2>
+            <div>
+              <label id="lbl-set-name" class="block text-xs font-bold text-zinc-300 mb-1.5"></label>
+              <input id="set-shop-name" type="text" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label id="lbl-set-phone" class="block text-xs font-bold text-zinc-300 mb-1.5"></label>
+                <input id="set-phone" type="text" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" />
+              </div>
+              <div>
+                <label id="lbl-set-curr" class="block text-xs font-bold text-zinc-300 mb-1.5"></label>
+                <input id="set-currency" type="text" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label id="lbl-set-addr" class="block text-xs font-bold text-zinc-300 mb-1.5"></label>
+              <input id="set-address" type="text" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" />
+            </div>
+            <div>
+              <label id="lbl-set-pass" class="block text-xs font-bold text-zinc-300 mb-1.5"></label>
+              <input id="set-password" type="password" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" />
+            </div>
+            <button onclick="saveAdminSettings()" id="btn-save-settings" class="gold-btn px-6 py-3 rounded-xl text-sm"></button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- PWA Install Guide Modal -->
+  <div id="pwa-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="luxury-card w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="pwa-modal-title" class="text-base font-black gold-text"></h3>
+        <button onclick="closePwaModal()" class="text-zinc-400 hover:text-white text-lg">✕</button>
+      </div>
+      <div class="space-y-3 text-xs sm:text-sm text-zinc-300 leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-obsidian border border-zinc-800">
+          <p id="pwa-ios-title" class="font-bold text-gold-300 mb-1"></p>
+          <p id="pwa-ios-desc"></p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-obsidian border border-zinc-800">
+          <p id="pwa-and-title" class="font-bold text-gold-300 mb-1"></p>
+          <p id="pwa-and-desc"></p>
+        </div>
+      </div>
+      <button onclick="closePwaModal()" id="pwa-ok-btn" class="w-full gold-btn py-2.5 rounded-xl text-xs"></button>
+    </div>
+  </div>
+
+  <!-- QR Modal (Admin Only) -->
+  <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="luxury-card w-full max-w-sm p-6 text-center space-y-4">
+      <h3 id="qr-modal-title" class="text-lg font-black gold-text"></h3>
+      <p id="qr-modal-desc" class="text-xs text-zinc-400"></p>
+      <div id="qr-code-box" class="mx-auto p-4 bg-white rounded-2xl w-fit"></div>
+      <p id="qr-url-text" class="text-[11px] text-zinc-400 break-all bg-obsidian p-2.5 rounded-xl border border-zinc-800"></p>
+      <div class="flex gap-2">
+        <button onclick="copyQrLink()" id="qr-copy-btn" class="flex-1 gold-btn py-2.5 rounded-xl text-xs"></button>
+        <button onclick="closeQrModal()" id="qr-close-btn" class="px-4 py-2.5 rounded-xl bg-zinc-800 text-xs font-bold"></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LANG_KEY = 'edam_barber_v2_lang';
+    const I18N = {
+      fr: {
+        langBtn: 'AR', openNow: 'Ouvert maintenant', closedNow: 'Fermé actuellement', installBtn: '📱 Installer',
+        tabBook: 'Réserver', tabReviews: 'Avis clients', tabMy: 'Mes rendez-vous',
+        pwaTitle: 'Ajouter à l\'écran d\'accueil', pwaDesc: 'Pour réserver facilement et activer les notifications sur iPhone et Android', pwaHow: 'Comment',
+        servicesHeading: 'Services et tarifs', servicesCount: n => `${n} services`, duration: m => `Durée : ${m} min`, pickService: 'Choisir ce service →',
+        bookingHeading: 'Envoyer une demande de réservation', lblService: 'Service *', lblBarber: 'Barbier *', lblDate: 'Date *',
+        lblName: 'Nom complet *', phName: 'Ex: Ahmed Ben Salah', lblPhone: 'Numéro de téléphone *', phPhone: 'Ex: 55123456',
+        lblSlots: 'Horaires disponibles *', dayOffWarn: 'Ce jour est un jour de fermeture. Veuillez choisir une autre date.', submitBooking: 'Confirmer la réservation',
+        myHeading: 'Mes réservations et suivi en direct', myLive: 'Mise à jour automatique', noBookings: 'Vous n\'avez aucune réservation pour le moment.',
+        stPending: 'En attente', stAccepted: 'Accepté ✓', stRejected: 'Refusé ✕', stAdminPending: 'En attente', stAdminAccepted: 'Accepté', stAdminRejected: 'Refusé',
+        reviewsBadge: '★ Avis et notes des clients', reviewsHeading: 'La confiance de nos clients fait notre force',
+        reviewsSub: 'Partagez votre expérience et aidez les autres à choisir leur barbier préféré', outOfFive: 'sur 5 étoiles', reviewsCount: n => `${n} avis`,
+        addReviewHeading: 'Laisser un avis', lblRevName: 'Nom *', phRevName: 'Ex: Mohamed Ali', lblRevBarber: 'Barbier (optionnel)',
+        optRevBarber: '— Optionnel (général) —', lblRevStars: 'Note en étoiles *',
+        starLabels: { 1: 'Médiocre (1/5)', 2: 'Passable (2/5)', 3: 'Bien (3/5)', 4: 'Très bien (4/5)', 5: 'Excellent (5/5)' },
+        lblRevComment: 'Votre commentaire *', phRevComment: 'Donnez votre avis sur le service, la propreté et l\'accueil...', submitReview: 'Publier l\'avis',
+        latestReviews: 'Derniers avis clients', noReviews: 'Aucun avis pour le moment. Soyez le premier à donner votre avis !', footerRights: 'Tous droits réservés',
+        loginTitle: 'Panneau d\'administration secret', loginSub: 'Réservé uniquement à Edam Masmoudi', lblAdminUser: 'Administrateur',
+        lblAdminPass: 'Mot de passe', phAdminPass: 'Entrez le mot de passe...', errPass: 'Mot de passe incorrect.', btnLogin: 'Se connecter',
+        lblDefaultPass: 'Mot de passe par défaut :', btnExit: 'Quitter', dashTitle: 'Gestion BARBER SHOP - Edam Masmoudi',
+        dashSub: 'Synchronisation en temps réel avec la page client', btnQr: 'QR Clients', btnNotif: '🔔 Notifications', btnLogout: 'Déconnexion',
+        atabOverview: '📊 Stats & Réservations', atabServices: '✂️ Services & Tarifs', atabBarbers: '🧔 Barbiers', atabReviews: '⭐ Avis',
+        badgeNew: 'Nouveau', atabClients: '👥 Clients', atabHours: '🕒 Horaires & Congés', atabContent: '🎨 Contenu', atabSettings: '⚙️ Paramètres',
+        slblToday: 'RDV aujourd\'hui', slblClients: 'Total clients', slblPending: 'En attente', slblAccepted: 'Acceptés', slblRating: 'Note moyenne', slblRevenue: 'Revenus estimés',
+        adminBookingsHeading: 'Gestion des réservations', bfAll: 'Tout', bfPending: 'En attente', bfAccepted: 'Accepté', bfRejected: 'Refusé',
+        btnAccept: 'Accepter', btnReject: 'Refuser', noAdminBookings: 'Aucune réservation correspondante pour le moment.',
+        adminAddSrv: 'Ajouter un service', phSrvName: 'Nom du service', phSrvPrice: 'Prix', phSrvDur: 'Durée (min)', btnAdd: 'Ajouter',
+        btnSave: 'Enregistrer', btnDelete: 'Supprimer', adminAddBrb: 'Ajouter un barbier', phBrbName: 'Nom du barbier', phBrbRole: 'Spécialité (ex: Fade Master)',
+        adminReviewsHeading: 'Gestion des avis clients', adminReviewsSummary: (n, a) => `Total des avis : ${n} • Note moyenne : ${a} sur 5`,
+        rfAll: 'Tout', noFilteredReviews: 'Aucun avis correspondant à ce filtre.', adminClientsHeading: 'Liste des clients', noClients: 'Aucun client pour le moment.',
+        adminHoursHeading: 'Horaires d\'ouverture et jours de repos', lblOpen: 'Ouverture', lblClose: 'Fermeture', lblSlot: 'Durée d\'un créneau (min)',
+        lblDaysOff: 'Jours de fermeture', btnSaveHours: 'Enregistrer les horaires', adminContentHeading: 'Contrôle complet de la page client',
+        adminContentSub: 'Chaque modification enregistrée ici apparaît immédiatement chez les clients.', lblCntBadge: 'Badge supérieur (Hero)',
+        lblCntTitle: 'Titre principal (Hero Title)', lblCntSub: 'Sous-titre (Subtitle)', lblCntOpen: 'Statut : Ouvert maintenant',
+        lblCntPwa: 'Afficher la bannière PWA', btnSaveContent: 'Mettre à jour la page client', adminSettingsHeading: 'Paramètres du salon et sécurité',
+        lblSetName: 'Nom du salon', lblSetPhone: 'Téléphone', lblSetCurr: 'Devise', lblSetAddr: 'Adresse',
+        lblSetPass: 'Nouveau mot de passe admin (laisser vide pour conserver l\'actuel)', btnSaveSettings: 'Enregistrer les paramètres',
+        pwaModalTitle: 'Installer l\'application sur votre téléphone', pwaIosTitle: ' Sur iPhone (Safari) :',
+        pwaIosDesc: 'Appuyez sur Partager (Share) en bas de l\'écran, puis choisissez Sur l\'écran d\'accueil, et activez les notifications.',
+        pwaAndTitle: '🤖 Sur Android (Chrome) :', pwaAndDesc: 'Appuyez sur le menu ⋮ en haut, puis choisissez Installer l\'application ou Ajouter à l\'écran d\'accueil.',
+        pwaOk: 'Compris', qrTitle: 'QR Code Clients', qrDesc: 'Scanné par les clients pour accéder directement à la page de réservation.', qrCopy: 'Copier le lien', qrClose: 'Fermer',
+        days: [{ id: 0, label: 'Dimanche' }, { id: 1, label: 'Lundi' }, { id: 2, label: 'Mardi' }, { id: 3, label: 'Mercredi' }, { id: 4, label: 'Jeudi' }, { id: 5, label: 'Vendredi' }, { id: 6, label: 'Samedi' }]
+      },
+      ar: {
+        langBtn: 'FR', openNow: 'مفتوح الآن', closedNow: 'مغلق حالياً', installBtn: '📱 تثبيت',
+        tabBook: 'احجز موعدك', tabReviews: 'آراء الزبائن', tabMy: 'حجوزاتي',
+        pwaTitle: 'أضف التطبيق إلى الشاشة الرئيسية', pwaDesc: 'لسهولة الحجز وتفعيل الإشعارات على iPhone و Android', pwaHow: 'الطريقة',
+        servicesHeading: 'الخدمات والأسعار', servicesCount: n => `${n} خدمات`, duration: m => `المدة: ${m} دقيقة`, pickService: 'اختر هذه الخدمة ←',
+        bookingHeading: 'إرسال طلب حجز', lblService: 'الخدمة *', lblBarber: 'الحلاق *', lblDate: 'التاريخ *',
+        lblName: 'الاسم الكامل *', phName: 'مثال: أحمد بن صالح', lblPhone: 'رقم الهاتف *', phPhone: 'مثال: 55123456',
+        lblSlots: 'الأوقات المتاحة *', dayOffWarn: 'هذا اليوم عطلة. يرجى اختيار تاريخ آخر.', submitBooking: 'تأكيد الحجز',
+        myHeading: 'حجوزاتي ومتابعة الحالة مباشرة', myLive: 'تحديث فوري', noBookings: 'ليس لديك أي حجوزات حالياً.',
+        stPending: 'قيد الانتظار', stAccepted: 'مقبول ✓', stRejected: 'مرفوض ✕', stAdminPending: 'قيد الانتظار', stAdminAccepted: 'مقبول', stAdminRejected: 'مرفوض',
+        reviewsBadge: '★ آراء وتقييمات الزبائن', reviewsHeading: 'ثقة زبائننا هي سر تميزنا',
+        reviewsSub: 'شارك تجربتك وساعد الآخرين في اختيار الحلاق المناسب', outOfFive: 'من 5 نجوم', reviewsCount: n => `${n} تقييم`,
+        addReviewHeading: 'أضف تقييمك بالنجوم', lblRevName: 'الاسم *', phRevName: 'مثال: محمد علي', lblRevBarber: 'الحلاق (اختياري)',
+        optRevBarber: '— اختياري (عام) —', lblRevStars: 'التقييم بالنجوم *',
+        starLabels: { 1: 'ضعيف (1/5)', 2: 'مقبول (2/5)', 3: 'جيد (3/5)', 4: 'جيد جداً (4/5)', 5: 'ممتاز (5/5)' },
+        lblRevComment: 'تعليقك *', phRevComment: 'اكتب رأيك في الخدمة والنظافة والاستقبال...', submitReview: 'نشر التقييم',
+        latestReviews: 'أحدث آراء الزبائن', noReviews: 'لا توجد تقييمات بعد. كن أول من يقيّم المحل!', footerRights: 'جميع الحقوق محفوظة',
+        loginTitle: 'لوحة الإدارة السرية', loginSub: 'خاصة فقط بـ Edam Masmoudi', lblAdminUser: 'المدير',
+        lblAdminPass: 'كلمة المرور', phAdminPass: 'أدخل كلمة المرور...', errPass: 'كلمة المرور غير صحيحة.', btnLogin: 'دخول',
+        lblDefaultPass: 'كلمة المرور الافتراضية:', btnExit: 'خروج', dashTitle: 'إدارة BARBER SHOP - Edam Masmoudi',
+        dashSub: 'مزامنة فورية مع صفحة الزبائن', btnQr: 'QR الزبائن', btnNotif: '🔔 الإشعارات', btnLogout: 'تسجيل الخروج',
+        atabOverview: '📊 الإحصائيات والحجوزات', atabServices: '✂️ الخدمات والأسعار', atabBarbers: '🧔 الحلاقون', atabReviews: '⭐ التقييمات',
+        badgeNew: 'جديد', atabClients: '👥 الزبائن', atabHours: '🕒 أوقات العمل والعطل', atabContent: '🎨 المحتوى', atabSettings: '⚙️ الإعدادات',
+        slblToday: 'مواعيد اليوم', slblClients: 'إجمالي الزبائن', slblPending: 'قيد الانتظار', slblAccepted: 'المقبولة', slblRating: 'متوسط التقييم', slblRevenue: 'الإيرادات التقديرية',
+        adminBookingsHeading: 'إدارة الحجوزات', bfAll: 'الكل', bfPending: 'قيد الانتظار', bfAccepted: 'مقبول', bfRejected: 'مرفوض',
+        btnAccept: 'قبول', btnReject: 'رفض', noAdminBookings: 'لا توجد حجوزات مطابقة حالياً.',
+        adminAddSrv: 'إضافة خدمة', phSrvName: 'اسم الخدمة', phSrvPrice: 'السعر', phSrvDur: 'المدة (دقيقة)', btnAdd: 'إضافة',
+        btnSave: 'حفظ', btnDelete: 'حذف', adminAddBrb: 'إضافة حلاق', phBrbName: 'اسم الحلاق', phBrbRole: 'التخصص (مثال: Fade Master)',
+        adminReviewsHeading: 'إدارة تقييمات الزبائن', adminReviewsSummary: (n, a) => `إجمالي التقييمات: ${n} • المتوسط: ${a} من 5`,
+        rfAll: 'الكل', noFilteredReviews: 'لا توجد تقييمات مطابقة لهذا الفلتر.', adminClientsHeading: 'قائمة الزبائن', noClients: 'لا يوجد زبائن بعد.',
+        adminHoursHeading: 'أوقات العمل وأيام العطل', lblOpen: 'الفتح', lblClose: 'الإغلاق', lblSlot: 'مدة الموعد (دقيقة)',
+        lblDaysOff: 'أيام العطلة', btnSaveHours: 'حفظ الأوقات', adminContentHeading: 'التحكم الكامل في صفحة الزبائن',
+        adminContentSub: 'أي تعديل تحفظه هنا يظهر فوراً عند الزبائن.', lblCntBadge: 'الشارة العلوية (Hero)',
+        lblCntTitle: 'العنوان الرئيسي', lblCntSub: 'الوصف الترحيبي', lblCntOpen: 'الحالة: مفتوح الآن',
+        lblCntPwa: 'إظهار لافتة التثبيت PWA', btnSaveContent: 'تحديث صفحة الزبائن', adminSettingsHeading: 'إعدادات المحل والأمان',
+        lblSetName: 'اسم المحل', lblSetPhone: 'الهاتف', lblSetCurr: 'العملة', lblSetAddr: 'العنوان',
+        lblSetPass: 'كلمة مرور جديدة للإدارة (اتركه فارغاً للإبقاء على الحالية)', btnSaveSettings: 'حفظ الإعدادات',
+        pwaModalTitle: 'تثبيت التطبيق على هاتفك', pwaIosTitle: ' على iPhone (Safari):',
+        pwaIosDesc: 'اضغط على مشاركة (Share) في الأسفل، ثم اختر إضافة إلى الشاشة الرئيسية، وفعّل الإشعارات.',
+        pwaAndTitle: '🤖 على Android (Chrome):', pwaAndDesc: 'اضغط على القائمة ⋮ في الأعلى، ثم اختر تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية.',
+        pwaOk: 'حسناً', qrTitle: 'رمز QR للزبائن', qrDesc: 'يمسحه الزبائن للدخول مباشرة إلى صفحة الحجز.', qrCopy: 'نسخ الرابط', qrClose: 'إغلاق',
+        days: [{ id: 0, label: 'الأحد' }, { id: 1, label: 'الإثنين' }, { id: 2, label: 'الثلاثاء' }, { id: 3, label: 'الأربعاء' }, { id: 4, label: 'الخميس' }, { id: 5, label: 'الجمعة' }, { id: 6, label: 'السبت' }]
+      }
+    };
+
+    function getLang() { return localStorage.getItem(LANG_KEY) === 'ar' ? 'ar' : 'fr'; }
+
+    function applyLangDirection() {
+      const lang = getLang();
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      const t = I18N[lang];
+      ['lang-toggle-client', 'lang-toggle-login', 'lang-toggle-admin'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = t.langBtn; });
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      const setPh = (id, v) => { const el = document.getElementById(id); if (el) el.placeholder = v; };
+      setTxt('client-install-btn', t.installBtn); setTxt('client-tab-book', t.tabBook); setTxt('client-tab-reviews-label', t.tabReviews); setTxt('client-tab-my-label', t.tabMy);
+      setTxt('pwa-banner-title', t.pwaTitle); setTxt('pwa-banner-desc', t.pwaDesc); setTxt('pwa-how-btn', t.pwaHow);
+      setTxt('services-heading', t.servicesHeading); setTxt('booking-heading', t.bookingHeading); setTxt('lbl-booking-service', t.lblService); setTxt('lbl-booking-barber', t.lblBarber);
+      setTxt('lbl-booking-date', t.lblDate); setTxt('lbl-client-name', t.lblName); setPh('client-name', t.phName); setTxt('lbl-client-phone', t.lblPhone); setPh('client-phone', t.phPhone);
+      setTxt('lbl-time-slots', t.lblSlots); setTxt('btn-submit-booking', t.submitBooking); setTxt('my-bookings-heading', t.myHeading); setTxt('my-bookings-live', t.myLive);
+      setTxt('reviews-badge', t.reviewsBadge); setTxt('reviews-heading', t.reviewsHeading); setTxt('reviews-sub', t.reviewsSub); setTxt('reviews-out-of', t.outOfFive);
+      setTxt('add-review-heading', t.addReviewHeading); setTxt('lbl-rev-name', t.lblRevName); setPh('rev-name', t.phRevName); setTxt('lbl-rev-barber', t.lblRevBarber);
+      setTxt('lbl-rev-stars', t.lblRevStars); setTxt('lbl-rev-comment', t.lblRevComment); setPh('rev-comment', t.phRevComment); setTxt('btn-submit-review', t.submitReview);
+      setTxt('latest-reviews-heading', t.latestReviews); setTxt('admin-login-title', t.loginTitle); setTxt('admin-login-sub', t.loginSub); setTxt('lbl-admin-user', t.lblAdminUser);
+      setTxt('lbl-admin-pass', t.lblAdminPass); setPh('admin-password-input', t.phAdminPass); setTxt('btn-admin-login', t.btnLogin); setTxt('lbl-default-pass', t.lblDefaultPass);
+      setTxt('btn-exit-admin', t.btnExit); setTxt('admin-dash-title', t.dashTitle); setTxt('admin-dash-sub', t.dashSub); setTxt('btn-admin-qr', t.btnQr);
+      setTxt('btn-admin-notif', t.btnNotif); setTxt('btn-admin-logout', t.btnLogout); setTxt('atab-overview', t.atabOverview); setTxt('atab-services', t.atabServices);
+      setTxt('atab-barbers', t.atabBarbers); setTxt('atab-reviews-label', t.atabReviews); setTxt('admin-new-review-badge', t.badgeNew); setTxt('atab-clients', t.atabClients);
+      setTxt('atab-hours', t.atabHours); setTxt('atab-content', t.atabContent); setTxt('atab-settings', t.atabSettings); setTxt('slbl-today', t.slblToday);
+      setTxt('slbl-clients', t.slblClients); setTxt('slbl-pending', t.slblPending); setTxt('slbl-accepted', t.slblAccepted); setTxt('slbl-rating', t.slblRating);
+      setTxt('slbl-revenue', t.slblRevenue); setTxt('admin-bookings-heading', t.adminBookingsHeading); setTxt('bf-all', t.bfAll); setTxt('bf-pending', t.bfPending);
+      setTxt('bf-accepted', t.bfAccepted); setTxt('bf-rejected', t.bfRejected); setTxt('admin-add-srv-heading', t.adminAddSrv); setPh('new-srv-name', t.phSrvName);
+      setPh('new-srv-price', t.phSrvPrice); setPh('new-srv-dur', t.phSrvDur); setTxt('btn-add-srv', t.btnAdd); setTxt('admin-add-brb-heading', t.adminAddBrb);
+      setPh('new-brb-name', t.phBrbName); setPh('new-brb-role', t.phBrbRole); setTxt('btn-add-brb', t.btnAdd); setTxt('admin-reviews-heading', t.adminReviewsHeading);
+      setTxt('rf-all', t.rfAll); setTxt('admin-clients-heading', t.adminClientsHeading); setTxt('admin-hours-heading', t.adminHoursHeading); setTxt('lbl-open', t.lblOpen);
+      setTxt('lbl-close', t.lblClose); setTxt('lbl-slot', t.lblSlot); setTxt('lbl-days-off', t.lblDaysOff); setTxt('btn-save-hours', t.btnSaveHours);
+      setTxt('admin-content-heading', t.adminContentHeading); setTxt('admin-content-sub', t.adminContentSub); setTxt('lbl-cnt-badge', t.lblCntBadge); setTxt('lbl-cnt-title', t.lblCntTitle);
+      setTxt('lbl-cnt-sub', t.lblCntSub); setTxt('lbl-cnt-open', t.lblCntOpen); setTxt('lbl-cnt-pwa', t.lblCntPwa); setTxt('btn-save-content', t.btnSaveContent);
+      setTxt('admin-settings-heading', t.adminSettingsHeading); setTxt('lbl-set-name', t.lblSetName); setTxt('lbl-set-phone', t.lblSetPhone); setTxt('lbl-set-curr', t.lblSetCurr);
+      setTxt('lbl-set-addr', t.lblSetAddr); setTxt('lbl-set-pass', t.lblSetPass); setTxt('btn-save-settings', t.btnSaveSettings); setTxt('pwa-modal-title', t.pwaModalTitle);
+      setTxt('pwa-ios-title', t.pwaIosTitle); setTxt('pwa-ios-desc', t.pwaIosDesc); setTxt('pwa-and-title', t.pwaAndTitle); setTxt('pwa-and-desc', t.pwaAndDesc);
+      setTxt('pwa-ok-btn', t.pwaOk); setTxt('qr-modal-title', t.qrTitle); setTxt('qr-modal-desc', t.qrDesc); setTxt('qr-copy-btn', t.qrCopy); setTxt('qr-close-btn', t.qrClose);
+    }
+
+    function toggleLang() {
+      localStorage.setItem(LANG_KEY, getLang() === 'fr' ? 'ar' : 'fr');
+      applyLangDirection();
+      renderRoute();
+    }
+
+    const DB_KEY = 'edam_barber_v2_db';
+    const CLIENT_ID_KEY = 'edam_barber_v2_client_id';
+    const ADMIN_AUTH_KEY = 'edam_barber_v2_admin_auth';
+    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('edam_barber_v2_sync') : null;
+
+    const DEFAULT_DB = {
+      settings: {
+        shopName: 'BARBER SHOP - Edam Masmoudi', phone: '+216 00 000 000', address: 'Tunisie • Radès', currency: 'DT',
+        adminPassword: 'edam2026', openTime: '09:00', closeTime: '21:00', slotDuration: 30, daysOff: [0],
+        heroBadge: '✦ Salon de coiffure pour hommes de luxe',
+        heroTitle: 'Votre style commence chez BARBER SHOP - Edam Masmoudi',
+        heroSubtitle: 'Découvrez nos services et tarifs, choisissez votre barbier préféré et l\'horaire qui vous convient, puis réservez en un clic.',
+        isOpen: true, showPwaBanner: true
+      },
+      services: [
+        { id: 'srv-1', name: 'Coupe classique', price: 20, duration: 30 },
+        { id: 'srv-2', name: 'Dégradé / Fade', price: 25, duration: 30 },
+        { id: 'srv-3', name: 'Taille de barbe', price: 15, duration: 20 },
+        { id: 'srv-4', name: 'Forfait complet (Coupe + Barbe)', price: 35, duration: 45 },
+        { id: 'srv-5', name: 'Soin visage VIP', price: 30, duration: 35 }
+      ],
+      barbers: [
+        { id: 'brb-1', name: 'Edam Masmoudi', role: 'Master Barber' },
+        { id: 'brb-2', name: 'Yassine', role: 'Fade Specialist' }
+      ],
+      bookings: [],
+      reviews: [
+        { id: 'rev-1', clientName: 'Khaled Ben Amor', barberName: 'Edam Masmoudi', rating: 5, comment: 'Meilleur salon à Radès ! Dégradé très précis, propreté irréprochable et accueil chaleureux.', date: '2026-12-26' },
+        { id: 'rev-2', clientName: 'Seifeddine Tounsi', barberName: 'Yassine', rating: 5, comment: 'Ponctualité parfaite et vrai service VIP. Je recommande vivement !', date: '2026-12-22' },
+        { id: 'rev-3', clientName: 'Amir Jelassi', barberName: 'Edam Masmoudi', rating: 4, comment: 'Coupe et barbe impeccables, ambiance très agréable.', date: '2026-12-18' }
+      ]
+    };
+
+    function getClientId() {
+      let id = localStorage.getItem(CLIENT_ID_KEY);
+      if (!id) { id = 'c-' + Math.random().toString(36).slice(2, 10); localStorage.setItem(CLIENT_ID_KEY, id); }
+      return id;
+    }
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) { localStorage.setItem(DB_KEY, JSON.stringify(DEFAULT_DB)); return JSON.parse(JSON.stringify(DEFAULT_DB)); }
+        const parsed = JSON.parse(raw);
+        return {
+          settings: { ...DEFAULT_DB.settings, ...(parsed.settings || {}) },
+          services: Array.isArray(parsed.services) ? parsed.services : DEFAULT_DB.services,
+          barbers: Array.isArray(parsed.barbers) ? parsed.barbers : DEFAULT_DB.barbers,
+          bookings: Array.isArray(parsed.bookings) ? parsed.bookings : [],
+          reviews: Array.isArray(parsed.reviews) ? parsed.reviews : DEFAULT_DB.reviews
+        };
+      } catch (err) { return JSON.parse(JSON.stringify(DEFAULT_DB)); }
+    }
+
+    function saveDB(db, meta = {}) {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+      if (syncChannel) syncChannel.postMessage({ type: 'SYNC', meta, ts: Date.now() });
+    }
+
+    function playBell(freq = 780) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC(), osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.09, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+        osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.42);
+      } catch (_) {}
+    }
+
+    function showToast(title, msg, tone = 'gold') {
+      const container = document.getElementById('toast-container');
+      const colors = { gold: 'border-gold-500/50 text-gold-300', success: 'border-emerald-500/50 text-emerald-300', danger: 'border-rose-500/50 text-rose-300' };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto animate-toast luxury-card px-4 py-3 border ${colors[tone] || colors.gold} shadow-2xl`;
+      el.innerHTML = `<div class="flex items-start gap-2.5"><span class="text-lg">🔔</span><div class="text-xs"><p class="font-extrabold">${esc(title)}</p><p class="text-zinc-300 mt-0.5">${esc(msg)}</p></div></div>`;
+      container.appendChild(el); setTimeout(() => el.remove(), 5000);
+    }
+
+    function requestNotificationPermission() {
+      const isAr = getLang() === 'ar';
+      if (!('Notification' in window)) { showToast(isAr ? 'تنبيه' : 'Info', isAr ? 'الإشعارات الداخلية مفعلة.' : 'Notifications internes actives.', 'gold'); return; }
+      Notification.requestPermission().then(p => showToast(p === 'granted' ? (isAr ? 'تم التفعيل' : 'Activé') : 'Info', p === 'granted' ? (isAr ? 'تم تفعيل الإشعارات.' : 'Notifications activées.') : (isAr ? 'يرجى السماح بالإشعارات.' : 'Autorisez les notifications.'), p === 'granted' ? 'success' : 'gold'));
+    }
+
+    function esc(str = '') { return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+
+    let selectedSlot = '', bookingFilter = 'all', selectedRating = 5, reviewStarFilter = 0;
+
+    function isAdminRoute() { return window.location.hash.toLowerCase() === '#admin'; }
+    function exitAdmin() { window.location.hash = ''; renderRoute(); }
+    function openAdminSecret() { window.location.hash = '#admin'; renderRoute(); }
+
+    function renderRoute() {
+      applyLangDirection();
+      const adminMode = isAdminRoute();
+      document.getElementById('client-view').classList.toggle('hidden', adminMode);
+      document.getElementById('admin-view').classList.toggle('hidden', !adminMode);
+      if (adminMode) {
+        const authed = sessionStorage.getItem(ADMIN_AUTH_KEY) === '1';
+        document.getElementById('admin-login-screen').classList.toggle('hidden', authed);
+        document.getElementById('admin-dashboard').classList.toggle('hidden', !authed);
+        if (authed) renderAdminDashboard();
+      } else { renderClientView(); }
+    }
+
+    function switchClientTab(tab) {
+      const isBook = tab === 'book', isReviews = tab === 'reviews', isMy = tab === 'my';
+      document.getElementById('client-panel-book').classList.toggle('hidden', !isBook);
+      document.getElementById('client-panel-reviews').classList.toggle('hidden', !isReviews);
+      document.getElementById('client-panel-my').classList.toggle('hidden', !isMy);
+      document.getElementById('client-tab-book').className = `flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-extrabold transition whitespace-nowrap ${isBook ? 'bg-gold-500 text-obsidian' : 'bg-card text-zinc-300 border border-zinc-800'}`;
+      document.getElementById('client-tab-reviews').className = `flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 whitespace-nowrap ${isReviews ? 'bg-gold-500 text-obsidian' : 'bg-card text-zinc-300 border border-zinc-800'}`;
+      document.getElementById('client-tab-my').className = `flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-2 whitespace-nowrap ${isMy ? 'bg-gold-500 text-obsidian' : 'bg-card text-zinc-300 border border-zinc-800'}`;
+      renderClientView();
+    }
+
+    function renderStarsHTML(count, sizeClass = 'text-sm') {
+      const n = Math.max(0, Math.min(5, Math.round(Number(count) || 0)));
+      return Array.from({ length: 5 }, (_, i) => `<span class="${sizeClass} ${i < n ? 'text-gold-400' : 'text-zinc-700'}">★</span>`).join('');
+    }
+
+    function calcAverageRating(reviews) {
+      if (!reviews || !reviews.length) return 0;
+      return reviews.reduce((acc, r) => acc + (Number(r.rating) || 0), 0) / reviews.length;
+    }
+
+    function paintStarPicker(activeCount) {
+      const t = I18N[getLang()];
+      document.querySelectorAll('#star-picker .star-btn').forEach(btn => {
+        const lit = Number(btn.dataset.star) <= activeCount;
+        btn.classList.toggle('text-gold-400', lit); btn.classList.toggle('text-zinc-700', !lit);
+        btn.style.filter = lit ? 'drop-shadow(0 0 8px rgba(212,175,55,0.65))' : 'none';
+      });
+      const lbl = document.getElementById('star-picker-label');
+      if (lbl) lbl.textContent = t.starLabels[activeCount] || '';
+    }
+
+    function hoverStars(val) { paintStarPicker(val || selectedRating); }
+    function setReviewRating(val) { selectedRating = val; paintStarPicker(val); }
+
+    function submitReview(e) {
+      e.preventDefault();
+      const db = loadDB(), isAr = getLang() === 'ar';
+      const review = { id: 'rev-' + Date.now(), clientName: document.getElementById('rev-name').value.trim(), barberName: document.getElementById('rev-barber').value || '', rating: selectedRating || 5, comment: document.getElementById('rev-comment').value.trim(), date: new Date().toISOString().split('T')[0] };
+      db.reviews.unshift(review); saveDB(db, { event: 'NEW_REVIEW', review });
+      e.target.reset(); selectedRating = 5; paintStarPicker(5); playBell(820);
+      showToast(isAr ? 'شكراً لتقييمك!' : 'Merci pour votre avis !', isAr ? 'تم نشر تقييمك.' : 'Votre avis a été publié.', 'success');
+      renderClientView();
+    }
+
+    function renderClientView() {
+      const db = loadDB(), t = I18N[getLang()];
+      document.title = db.settings.shopName;
+      document.getElementById('client-shop-name').textContent = db.settings.shopName;
+      const isOpen = db.settings.isOpen !== false;
+      document.getElementById('client-address-subtitle').textContent = `${db.settings.address} • ${isOpen ? t.openNow : t.closedNow}`;
+      document.getElementById('client-footer-text').textContent = `${db.settings.shopName} • ${t.footerRights}`;
+      document.getElementById('hero-badge').textContent = db.settings.heroBadge || '';
+      document.getElementById('hero-title').textContent = db.settings.heroTitle || db.settings.shopName;
+      document.getElementById('hero-subtitle').textContent = db.settings.heroSubtitle || '';
+      const pwaBannerEl = document.getElementById('pwa-banner');
+      if (pwaBannerEl && db.settings.showPwaBanner === false) pwaBannerEl.classList.add('hidden');
+      document.getElementById('hero-hours').textContent = `🕒 ${db.settings.openTime} - ${db.settings.closeTime}`;
+      document.getElementById('hero-phone').textContent = `📞 ${db.settings.phone}`;
+      document.getElementById('services-count-label').textContent = t.servicesCount(db.services.length);
+
+      document.getElementById('client-services-grid').innerHTML = db.services.map(s => `
+        <div onclick="pickService('${s.id}')" class="luxury-card p-5 cursor-pointer hover:border-gold-400/60 transition flex flex-col justify-between gap-3">
+          <div><div class="flex items-start justify-between gap-2"><h4 class="font-extrabold text-white text-sm sm:text-base">${esc(s.name)}</h4><span class="px-2.5 py-1 rounded-lg bg-gold-500/15 text-gold-300 text-xs font-black shrink-0">${s.price} ${esc(db.settings.currency)}</span></div><p class="text-xs text-zinc-400 mt-1.5">${t.duration(s.duration)}</p></div>
+          <span class="text-xs font-bold text-gold-400">${t.pickService}</span>
+        </div>`).join('');
+
+      const srvSelect = document.getElementById('booking-service'), prevSrv = srvSelect.value;
+      srvSelect.innerHTML = db.services.map(s => `<option value="${s.id}">${esc(s.name)} (${s.price} ${esc(db.settings.currency)})</option>`).join('');
+      if (prevSrv && db.services.some(s => s.id === prevSrv)) srvSelect.value = prevSrv;
+
+      const brbSelect = document.getElementById('booking-barber'), prevBrb = brbSelect.value;
+      brbSelect.innerHTML = db.barbers.map(b => `<option value="${b.id}">${esc(b.name)} — ${esc(b.role)}</option>`).join('');
+      if (prevBrb && db.barbers.some(b => b.id === prevBrb)) brbSelect.value = prevBrb;
+
+      const dateInput = document.getElementById('booking-date'), today = new Date().toISOString().split('T')[0];
+      dateInput.min = today; if (!dateInput.value) dateInput.value = today;
+      renderTimeSlots();
+
+      const mine = db.bookings.filter(b => b.clientId === getClientId());
+      document.getElementById('my-bookings-badge').textContent = mine.length;
+      const statusMap = { pending: { label: t.stPending, cls: 'bg-amber-500/20 text-amber-300 border-amber-500/30' }, accepted: { label: t.stAccepted, cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' }, rejected: { label: t.stRejected, cls: 'bg-rose-500/20 text-rose-300 border-rose-500/30' } };
+      document.getElementById('client-my-bookings-list').innerHTML = mine.length
+        ? mine.map(b => { const st = statusMap[b.status] || statusMap.pending; return `<div class="luxury-card p-4 space-y-2"><div class="flex items-center justify-between gap-2"><span class="font-extrabold text-white text-sm">${esc(b.serviceName)}</span><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${st.cls}">${st.label}</span></div><p class="text-xs text-zinc-400">${esc(b.barberName)}</p><p class="text-xs text-zinc-400">📅 ${esc(b.date)} • 🕒 <span class="text-gold-300 font-bold">${esc(b.time)}</span> • ${b.price} ${esc(db.settings.currency)}</p></div>`; }).join('')
+        : `<div class="luxury-card p-8 text-center text-sm text-zinc-400 col-span-full">${t.noBookings}</div>`;
+
+      const reviews = db.reviews || [], avg = calcAverageRating(reviews), avgFormatted = reviews.length ? avg.toFixed(1) : '0.0';
+      document.getElementById('client-avg-badge').textContent = `★ ${avgFormatted}`;
+      document.getElementById('reviews-avg-score').textContent = avgFormatted;
+      document.getElementById('reviews-avg-stars').innerHTML = renderStarsHTML(avg, 'text-lg');
+      document.getElementById('reviews-total-count').textContent = t.reviewsCount(reviews.length);
+
+      const revBarberSelect = document.getElementById('rev-barber'), prevRevBarber = revBarberSelect.value;
+      revBarberSelect.innerHTML = `<option value="">${t.optRevBarber}</option>` + db.barbers.map(b => `<option value="${esc(b.name)}">${esc(b.name)} — ${esc(b.role)}</option>`).join('');
+      if (prevRevBarber) revBarberSelect.value = prevRevBarber;
+      paintStarPicker(selectedRating);
+
+      document.getElementById('client-reviews-list').innerHTML = reviews.length
+        ? reviews.map(r => `<article class="luxury-card p-5 space-y-3 border-gold-500/20"><div class="flex items-start justify-between gap-2"><div><h5 class="font-extrabold text-white text-sm">${esc(r.clientName)}</h5>${r.barberName ? `<p class="text-[11px] text-gold-300/90 mt-0.5">${esc(r.barberName)}</p>` : ''}</div><div class="text-right shrink-0"><div class="flex items-center gap-0.5">${renderStarsHTML(r.rating, 'text-sm')}</div><p class="text-[10px] text-zinc-500 mt-0.5">${esc(r.date)}</p></div></div><p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">${esc(r.comment)}</p></article>`).join('')
+        : `<div class="luxury-card p-8 text-center text-sm text-zinc-400 col-span-full">${t.noReviews}</div>`;
+    }
+
+    function pickService(id) { document.getElementById('booking-service').value = id; renderTimeSlots(); document.getElementById('booking-section').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+
+    function renderTimeSlots() {
+      const db = loadDB(), t = I18N[getLang()], dateVal = document.getElementById('booking-date').value, barberId = document.getElementById('booking-barber').value;
+      const box = document.getElementById('time-slots-container'), warn = document.getElementById('day-off-warning');
+      if (!dateVal) return;
+      const day = new Date(dateVal + 'T00:00:00').getDay();
+      if (db.settings.daysOff.includes(day)) { box.innerHTML = ''; selectedSlot = ''; warn.textContent = t.dayOffWarn; warn.classList.remove('hidden'); updateSummary(); return; }
+      warn.classList.add('hidden');
+      const [oh, om] = db.settings.openTime.split(':').map(Number), [ch, cm] = db.settings.closeTime.split(':').map(Number), step = Math.max(15, Number(db.settings.slotDuration) || 30);
+      const taken = new Set(db.bookings.filter(b => b.date === dateVal && b.barberId === barberId && b.status !== 'rejected').map(b => b.time));
+      const slots = [];
+      for (let m = oh * 60 + om; m + step <= ch * 60 + cm; m += step) slots.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+      if (!slots.includes(selectedSlot)) selectedSlot = slots.find(s => !taken.has(s)) || '';
+      box.innerHTML = slots.map(s => {
+        const busy = taken.has(s), active = s === selectedSlot && !busy;
+        return `<button type="button" ${busy ? 'disabled' : ''} onclick="selectSlot('${s}')" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${busy ? 'bg-zinc-900 border-zinc-800 text-zinc-600 line-through cursor-not-allowed' : active ? 'bg-gold-500 text-obsidian border-gold-400' : 'bg-obsidian border-zinc-800 text-zinc-200 hover:border-gold-500/40'}">${s}</button>`;
+      }).join('');
+      updateSummary();
+    }
+
+    function selectSlot(s) { selectedSlot = s; renderTimeSlots(); }
+
+    function updateSummary() {
+      const db = loadDB(), srv = db.services.find(s => s.id === document.getElementById('booking-service').value), brb = db.barbers.find(b => b.id === document.getElementById('booking-barber').value), dateVal = document.getElementById('booking-date').value;
+      const el = document.getElementById('booking-summary');
+      if (!srv) { el.textContent = ''; return; }
+      el.innerHTML = `<strong class="text-gold-300">${esc(srv.name)}</strong> • ${esc(brb?.name || '')} • ${esc(dateVal)} ${selectedSlot ? '• ' + selectedSlot : ''} — <strong class="text-gold-400">${srv.price} ${esc(db.settings.currency)}</strong>`;
+    }
+
+    function submitBooking(e) {
+      e.preventDefault();
+      const isAr = getLang() === 'ar';
+      if (!selectedSlot) { showToast(isAr ? 'تنبيه' : 'Attention', isAr ? 'يرجى اختيار وقت متاح.' : 'Veuillez choisir un horaire.', 'danger'); return; }
+      const db = loadDB(), srv = db.services.find(s => s.id === document.getElementById('booking-service').value), brb = db.barbers.find(b => b.id === document.getElementById('booking-barber').value);
+      const booking = { id: 'b-' + Date.now(), clientId: getClientId(), clientName: document.getElementById('client-name').value.trim(), clientPhone: document.getElementById('client-phone').value.trim(), serviceId: srv.id, serviceName: srv.name, price: srv.price, barberId: brb.id, barberName: brb.name, date: document.getElementById('booking-date').value, time: selectedSlot, status: 'pending', createdAt: new Date().toISOString() };
+      db.bookings.unshift(booking); saveDB(db, { event: 'NEW_BOOKING', booking }); playBell(660);
+      showToast(isAr ? 'تم الإرسال' : 'Demande envoyée', isAr ? 'تم إرسال طلب حجزك.' : 'Demande envoyée.', 'success');
+      switchClientTab('my');
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const db = loadDB(), t = I18N[getLang()], pass = document.getElementById('admin-password-input').value, err = document.getElementById('admin-login-error');
+      if (pass === db.settings.adminPassword) { sessionStorage.setItem(ADMIN_AUTH_KEY, '1'); err.classList.add('hidden'); renderRoute(); }
+      else { err.textContent = t.errPass; err.classList.remove('hidden'); }
+    }
+
+    function logoutAdmin() { sessionStorage.removeItem(ADMIN_AUTH_KEY); renderRoute(); }
+
+    function switchAdminTab(tab) {
+      document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.admin-tab').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `admin-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 ${active ? 'bg-gold-500 text-obsidian' : 'bg-card text-zinc-300'}`;
+      });
+      if (tab === 'reviews') document.getElementById('admin-new-review-badge').classList.add('hidden');
+    }
+
+    function setReviewFilter(stars) { reviewStarFilter = stars; renderAdminDashboard(); }
+    function deleteReview(id) { const db = loadDB(), isAr = getLang() === 'ar'; db.reviews = (db.reviews || []).filter(r => r.id !== id); saveDB(db, { event: 'REVIEWS_UPDATED' }); showToast(isAr ? 'تم الحذف' : 'Supprimé', '', 'gold'); renderAdminDashboard(); }
+    function setBookingFilter(f) { bookingFilter = f; renderAdminDashboard(); }
+
+    function decideBooking(id, status) {
+      const db = loadDB(), isAr = getLang() === 'ar', b = db.bookings.find(x => x.id === id);
+      if (!b) return;
+      b.status = status; saveDB(db, { event: 'BOOKING_DECISION', booking: b }); playBell(status === 'accepted' ? 920 : 420);
+      showToast(status === 'accepted' ? (isAr ? 'مقبول' : 'Accepté') : (isAr ? 'مرفوض' : 'Refusé'), b.clientName, status === 'accepted' ? 'success' : 'danger');
+      renderAdminDashboard();
+    }
+
+    function renderAdminDashboard() {
+      const db = loadDB(), t = I18N[getLang()], today = new Date().toISOString().split('T')[0];
+      document.getElementById('stat-today').textContent = db.bookings.filter(b => b.date === today).length;
+      document.getElementById('stat-clients').textContent = new Set(db.bookings.map(b => b.clientPhone)).size;
+      document.getElementById('stat-pending').textContent = db.bookings.filter(b => b.status === 'pending').length;
+      document.getElementById('stat-accepted').textContent = db.bookings.filter(b => b.status === 'accepted').length;
+      const rev = db.bookings.filter(b => b.status === 'accepted').reduce((s, b) => s + Number(b.price || 0), 0);
+      document.getElementById('stat-revenue').textContent = `${rev} ${db.settings.currency}`;
+      const reviews = db.reviews || [], avgRating = calcAverageRating(reviews), avgStr = reviews.length ? avgRating.toFixed(1) : '0.0';
+      document.getElementById('stat-rating').textContent = `★ ${avgStr}`;
+      document.getElementById('admin-reviews-summary').textContent = t.adminReviewsSummary(reviews.length, avgStr);
+
+      const filteredReviews = reviewStarFilter ? reviews.filter(r => Number(r.rating) === reviewStarFilter) : reviews;
+      document.getElementById('admin-reviews-list').innerHTML = filteredReviews.length
+        ? filteredReviews.map(r => `<div class="p-4 rounded-2xl bg-obsidian border border-zinc-800 space-y-2.5 flex flex-col justify-between"><div class="space-y-1.5"><div class="flex items-start justify-between gap-2"><div><span class="font-extrabold text-white text-sm">${esc(r.clientName)}</span>${r.barberName ? `<span class="text-[11px] text-zinc-400 mx-2">• ${esc(r.barberName)}</span>` : ''}</div><div class="flex items-center gap-0.5 shrink-0">${renderStarsHTML(r.rating, 'text-xs')}</div></div><p class="text-xs text-zinc-300 leading-relaxed">${esc(r.comment)}</p></div><div class="flex items-center justify-between pt-2 border-t border-zinc-900"><span class="text-[11px] text-zinc-500">${esc(r.date)}</span><button onclick="deleteReview('${r.id}')" class="px-3 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold hover:bg-rose-500/30">${t.btnDelete}</button></div></div>`).join('')
+        : `<p class="text-sm text-zinc-400 text-center py-6 col-span-full">${t.noFilteredReviews}</p>`;
+
+      const filteredBookings = bookingFilter === 'all' ? db.bookings : db.bookings.filter(b => b.status === bookingFilter);
+      const stMap = { pending: { label: t.stAdminPending, cls: 'bg-amber-500/20 text-amber-300 border-amber-500/30' }, accepted: { label: t.stAdminAccepted, cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' }, rejected: { label: t.stAdminRejected, cls: 'bg-rose-500/20 text-rose-300 border-rose-500/30' } };
+      document.getElementById('admin-bookings-list').innerHTML = filteredBookings.length
+        ? filteredBookings.map(b => { const st = stMap[b.status] || stMap.pending; return `<div class="p-4 rounded-2xl bg-obsidian border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div class="space-y-1"><div class="flex items-center gap-2 flex-wrap"><span class="font-extrabold text-white text-sm">${esc(b.clientName)}</span><span class="text-xs text-zinc-400">${esc(b.clientPhone)}</span><span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${st.cls}">${st.label}</span></div><p class="text-xs text-zinc-400">${esc(b.serviceName)} • ${esc(b.barberName)} • ${esc(b.date)} • <span class="text-gold-300 font-bold">${esc(b.time)}</span> (${b.price} ${esc(db.settings.currency)})</p></div><div class="flex items-center gap-2 shrink-0">${b.status !== 'accepted' ? `<button onclick="decideBooking('${b.id}','accepted')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold hover:bg-emerald-500/30">${t.btnAccept}</button>` : ''}${b.status !== 'rejected' ? `<button onclick="decideBooking('${b.id}','rejected')" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold hover:bg-rose-500/30">${t.btnReject}</button>` : ''}</div></div>`; }).join('')
+        : `<p class="text-sm text-zinc-400 text-center py-6">${t.noAdminBookings}</p>`;
+
+      document.getElementById('admin-services-list').innerHTML = db.services.map(s => `<div class="luxury-card p-4 space-y-3"><div class="flex gap-2"><input id="srv-n-${s.id}" value="${esc(s.name)}" class="flex-1 px-3 py-2 rounded-xl bg-obsidian border border-zinc-800 text-sm font-bold" /><input id="srv-p-${s.id}" type="number" value="${s.price}" class="w-24 px-3 py-2 rounded-xl bg-obsidian border border-zinc-800 text-sm text-gold-300 font-bold" /></div><div class="flex justify-between items-center text-xs"><span class="text-zinc-400">${s.duration} min</span><div class="flex gap-2"><button onclick="updateService('${s.id}')" class="px-3 py-1.5 rounded-lg bg-gold-500/20 text-gold-300 font-bold">${t.btnSave}</button><button onclick="deleteService('${s.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 font-bold">${t.btnDelete}</button></div></div></div>`).join('');
+      document.getElementById('admin-barbers-list').innerHTML = db.barbers.map(b => `<div class="luxury-card p-4 flex items-center justify-between gap-2"><div><p class="font-bold text-white text-sm">${esc(b.name)}</p><p class="text-xs text-zinc-400">${esc(b.role)}</p></div><button onclick="deleteBarber('${b.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold">${t.btnDelete}</button></div>`).join('');
+
+      const cmap = new Map();
+      db.bookings.forEach(b => { const cur = cmap.get(b.clientPhone) || { name: b.clientName, phone: b.clientPhone, count: 0 }; cur.count += 1; cmap.set(b.clientPhone, cur); });
+      document.getElementById('admin-clients-list').innerHTML = cmap.size ? Array.from(cmap.values()).map(c => `<div class="py-3 flex justify-between"><span class="font-bold text-white">${esc(c.name)}</span><span class="text-zinc-400">${esc(c.phone)} • ${c.count}</span></div>`).join('') : `<p class="py-4 text-zinc-400">${t.noClients}</p>`;
+
+      document.getElementById('hours-open').value = db.settings.openTime;
+      document.getElementById('hours-close').value = db.settings.closeTime;
+      document.getElementById('hours-slot').value = db.settings.slotDuration;
+      document.getElementById('days-off-checkboxes').innerHTML = t.days.map(d => { const checked = db.settings.daysOff.includes(d.id); return `<label class="px-3 py-2 rounded-xl border text-xs font-bold cursor-pointer ${checked ? 'bg-rose-500/20 border-rose-500/40 text-rose-300' : 'bg-obsidian border-zinc-800 text-zinc-300'}"><input type="checkbox" class="hidden day-off-cb" value="${d.id}" ${checked ? 'checked' : ''} onchange="saveWorkingHoursSilent()" /> ${d.label}</label>`; }).join('');
+
+      document.getElementById('set-shop-name').value = db.settings.shopName;
+      document.getElementById('set-phone').value = db.settings.phone;
+      document.getElementById('set-address').value = db.settings.address;
+      document.getElementById('set-currency').value = db.settings.currency;
+
+      document.getElementById('cnt-badge').value = db.settings.heroBadge || '';
+      document.getElementById('cnt-title').value = db.settings.heroTitle || db.settings.shopName;
+      document.getElementById('cnt-subtitle').value = db.settings.heroSubtitle || '';
+      document.getElementById('cnt-is-open').checked = db.settings.isOpen !== false;
+      document.getElementById('cnt-show-pwa').checked = db.settings.showPwaBanner !== false;
+    }
+
+    function savePageContent() { const db = loadDB(), isAr = getLang() === 'ar'; db.settings.heroBadge = document.getElementById('cnt-badge').value.trim(); db.settings.heroTitle = document.getElementById('cnt-title').value.trim(); db.settings.heroSubtitle = document.getElementById('cnt-subtitle').value.trim(); db.settings.isOpen = document.getElementById('cnt-is-open').checked; db.settings.showPwaBanner = document.getElementById('cnt-show-pwa').checked; saveDB(db, { event: 'CONTENT_UPDATED' }); showToast(isAr ? 'تم التحديث' : 'Mis à jour', '', 'success'); renderAdminDashboard(); }
+    function addService(e) { e.preventDefault(); const db = loadDB(); db.services.push({ id: 'srv-' + Date.now(), name: document.getElementById('new-srv-name').value.trim(), price: Number(document.getElementById('new-srv-price').value), duration: Number(document.getElementById('new-srv-dur').value) }); saveDB(db, { event: 'SERVICES_UPDATED' }); e.target.reset(); renderAdminDashboard(); }
+    function updateService(id) { const db = loadDB(), s = db.services.find(x => x.id === id); if (!s) return; s.name = document.getElementById('srv-n-' + id).value.trim() || s.name; s.price = Number(document.getElementById('srv-p-' + id).value) || s.price; saveDB(db, { event: 'SERVICES_UPDATED' }); showToast('OK', '', 'success'); }
+    function deleteService(id) { const db = loadDB(); db.services = db.services.filter(x => x.id !== id); saveDB(db, { event: 'SERVICES_UPDATED' }); renderAdminDashboard(); }
+    function addBarber(e) { e.preventDefault(); const db = loadDB(); db.barbers.push({ id: 'brb-' + Date.now(), name: document.getElementById('new-brb-name').value.trim(), role: document.getElementById('new-brb-role').value.trim() }); saveDB(db, { event: 'BARBERS_UPDATED' }); e.target.reset(); renderAdminDashboard(); }
+    function deleteBarber(id) { const db = loadDB(); db.barbers = db.barbers.filter(x => x.id !== id); saveDB(db, { event: 'BARBERS_UPDATED' }); renderAdminDashboard(); }
+    function saveWorkingHoursSilent() { const db = loadDB(); db.settings.daysOff = Array.from(document.querySelectorAll('.day-off-cb:checked')).map(cb => Number(cb.value)); saveDB(db, { event: 'HOURS_UPDATED' }); renderAdminDashboard(); }
+    function saveWorkingHours() { const db = loadDB(); db.settings.openTime = document.getElementById('hours-open').value || '09:00'; db.settings.closeTime = document.getElementById('hours-close').value || '21:00'; db.settings.slotDuration = Number(document.getElementById('hours-slot').value) || 30; db.settings.daysOff = Array.from(document.querySelectorAll('.day-off-cb:checked')).map(cb => Number(cb.value)); saveDB(db, { event: 'HOURS_UPDATED' }); showToast('OK', '', 'success'); }
+    function saveAdminSettings() { const db = loadDB(); db.settings.shopName = document.getElementById('set-shop-name').value.trim() || db.settings.shopName; db.settings.phone = document.getElementById('set-phone').value.trim(); db.settings.address = document.getElementById('set-address').value.trim(); db.settings.currency = document.getElementById('set-currency').value.trim() || 'DT'; const np = document.getElementById('set-password').value.trim(); if (np) db.settings.adminPassword = np; saveDB(db, { event: 'SETTINGS_UPDATED' }); document.getElementById('set-password').value = ''; showToast('OK', '', 'success'); }
+
+    function openPwaModal() { document.getElementById('pwa-modal').classList.remove('hidden'); }
+    function closePwaModal() { document.getElementById('pwa-modal').classList.add('hidden'); }
+    function openQrModal() { const url = `${window.location.origin}${window.location.pathname}?mode=client`; document.getElementById('qr-url-text').textContent = url; const box = document.getElementById('qr-code-box'); box.innerHTML = ''; if (window.QRCode) new QRCode(box, { text: url, width: 180, height: 180 }); document.getElementById('qr-modal').classList.remove('hidden'); }
+    function closeQrModal() { document.getElementById('qr-modal').classList.add('hidden'); }
+    function copyQrLink() { const ta = document.createElement('textarea'); ta.value = document.getElementById('qr-url-text').textContent; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); showToast('OK', '', 'success'); }
+
+    function onSync(meta = {}) {
+      const isAr = getLang() === 'ar';
+      if (meta.event === 'NEW_BOOKING' && isAdminRoute() && sessionStorage.getItem(ADMIN_AUTH_KEY) === '1') { playBell(880); showToast(isAr ? 'حجز جديد' : 'Nouveau RDV', '', 'gold'); }
+      if (meta.event === 'NEW_REVIEW' && isAdminRoute() && sessionStorage.getItem(ADMIN_AUTH_KEY) === '1') { playBell(820); document.getElementById('admin-new-review-badge').classList.remove('hidden'); showToast(isAr ? 'تقييم جديد' : 'Nouvel avis', '', 'gold'); }
+      if (meta.event === 'BOOKING_DECISION' && !isAdminRoute() && meta.booking?.clientId === getClientId()) { const ok = meta.booking.status === 'accepted'; playBell(ok ? 940 : 420); showToast(ok ? '✓' : '✕', '', ok ? 'success' : 'danger'); }
+      renderRoute();
+    }
+
+    if (syncChannel) syncChannel.onmessage = ev => { if (ev.data?.type === 'SYNC') onSync(ev.data.meta); };
+    window.addEventListener('storage', ev => { if (ev.key === DB_KEY) renderRoute(); });
+    window.addEventListener('hashchange', renderRoute);
+    window.addEventListener('DOMContentLoaded', () => { getClientId(); renderRoute(); });
+  </script>
+</body>
+</html>
