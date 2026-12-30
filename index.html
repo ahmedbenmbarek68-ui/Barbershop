@@ -420,7 +420,13 @@
               <div><label id="lbl-set-curr" class="block text-xs font-bold text-zinc-300 mb-1.5"></label><input id="set-currency" type="text" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" /></div>
             </div>
             <div><label id="lbl-set-addr" class="block text-xs font-bold text-zinc-300 mb-1.5"></label><input id="set-address" type="text" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" /></div>
-            <div><label id="lbl-set-ntfy" class="block text-xs font-bold text-zinc-300 mb-1.5"></label><input id="set-ntfy-topic" type="text" placeholder="edam-barber-rades-9182" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" /></div>
+            <div>
+              <label id="lbl-set-ntfy" class="block text-xs font-bold text-zinc-300 mb-1.5"></label>
+              <div class="flex gap-2">
+                <input id="set-ntfy-topic" type="text" placeholder="edam-barber-rades-9182" class="flex-1 px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" />
+                <button type="button" onclick="testNtfyAlert()" id="btn-test-ntfy" class="px-4 py-2.5 rounded-xl bg-gold-500/15 border border-gold-500/35 text-xs font-bold text-gold-300 hover:bg-gold-500/25 shrink-0"></button>
+              </div>
+            </div>
             <div><label id="lbl-set-pass" class="block text-xs font-bold text-zinc-300 mb-1.5"></label><input id="set-password" type="password" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" /></div>
             <button onclick="saveAdminSettings()" id="btn-save-settings" class="gold-btn px-6 py-3 rounded-xl text-sm"></button>
           </div>
@@ -496,6 +502,7 @@
         lblCntTitle: 'Titre principal (Hero Title)', lblCntSub: 'Sous-titre (Subtitle)', lblCntOpen: 'Statut : Ouvert maintenant',
         lblCntPwa: 'Afficher la bannière PWA', btnSaveContent: 'Mettre à jour la page client', adminSettingsHeading: 'Paramètres du salon et sécurité',
         lblSetName: 'Nom du salon', lblSetPhone: 'Téléphone', lblSetCurr: 'Devise', lblSetAddr: 'Adresse', lblSetNtfy: 'Topic ntfy.sh (alertes écran éteint)',
+        btnTestNtfy: 'Tester',
         lblSetPass: 'Nouveau mot de passe admin (laisser vide pour conserver l\'actuel)', btnSaveSettings: 'Enregistrer les paramètres',
         pwaModalTitle: 'Installer l\'application sur votre téléphone', pwaIosTitle: ' Sur iPhone (Safari) :',
         pwaIosDesc: 'Appuyez sur Partager (Share) en bas de l\'écran, puis choisissez Sur l\'écran d\'accueil, et activez les notifications.',
@@ -543,6 +550,7 @@
         lblCntTitle: 'العنوان الرئيسي', lblCntSub: 'الوصف الترحيبي', lblCntOpen: 'الحالة: مفتوح الآن',
         lblCntPwa: 'إظهار لافتة التثبيت PWA', btnSaveContent: 'تحديث صفحة الزبائن', adminSettingsHeading: 'إعدادات المحل والأمان',
         lblSetName: 'اسم المحل', lblSetPhone: 'الهاتف', lblSetCurr: 'العملة', lblSetAddr: 'العنوان', lblSetNtfy: 'موضوع ntfy.sh (إشعارات والهاتف مغلق)',
+        btnTestNtfy: 'اختبار',
         lblSetPass: 'كلمة مرور جديدة للإدارة (اتركه فارغاً للإبقاء على الحالية)', btnSaveSettings: 'حفظ الإعدادات',
         pwaModalTitle: 'تثبيت التطبيق على هاتفك', pwaIosTitle: ' على iPhone (Safari):',
         pwaIosDesc: 'اضغط على مشاركة (Share) في الأسفل، ثم اختر إضافة إلى الشاشة الرئيسية، وفعّل الإشعارات.',
@@ -587,7 +595,7 @@
       setTxt('admin-content-heading', t.adminContentHeading); setTxt('admin-content-sub', t.adminContentSub); setTxt('lbl-cnt-badge', t.lblCntBadge); setTxt('lbl-cnt-title', t.lblCntTitle);
       setTxt('lbl-cnt-sub', t.lblCntSub); setTxt('lbl-cnt-open', t.lblCntOpen); setTxt('lbl-cnt-pwa', t.lblCntPwa); setTxt('btn-save-content', t.btnSaveContent);
       setTxt('admin-settings-heading', t.adminSettingsHeading); setTxt('lbl-set-name', t.lblSetName); setTxt('lbl-set-phone', t.lblSetPhone); setTxt('lbl-set-curr', t.lblSetCurr);
-      setTxt('lbl-set-addr', t.lblSetAddr); setTxt('lbl-set-ntfy', t.lblSetNtfy); setTxt('lbl-set-pass', t.lblSetPass); setTxt('btn-save-settings', t.btnSaveSettings); setTxt('pwa-modal-title', t.pwaModalTitle);
+      setTxt('lbl-set-addr', t.lblSetAddr); setTxt('lbl-set-ntfy', t.lblSetNtfy); setTxt('btn-test-ntfy', t.btnTestNtfy); setTxt('lbl-set-pass', t.lblSetPass); setTxt('btn-save-settings', t.btnSaveSettings); setTxt('pwa-modal-title', t.pwaModalTitle);
       setTxt('pwa-ios-title', t.pwaIosTitle); setTxt('pwa-ios-desc', t.pwaIosDesc); setTxt('pwa-and-title', t.pwaAndTitle); setTxt('pwa-and-desc', t.pwaAndDesc);
       setTxt('pwa-ok-btn', t.pwaOk); setTxt('qr-modal-title', t.qrTitle); setTxt('qr-modal-desc', t.qrDesc); setTxt('qr-copy-btn', t.qrCopy); setTxt('qr-close-btn', t.qrClose);
     }
@@ -681,14 +689,35 @@
 
     async function sendNtfyAlert(topic, title, body) {
       const cleanTopic = String(topic || '').trim().replace(/^\/+|\/+$/g, '');
-      if (!cleanTopic) return;
+      if (!cleanTopic) return false;
+      const url = `https://ntfy.sh/${encodeURIComponent(cleanTopic)}`;
+      const msg = title ? `${title} - ${body}` : body;
       try {
-        await fetch(`https://ntfy.sh/${encodeURIComponent(cleanTopic)}`, {
-          method: 'POST',
-          headers: { 'Title': title, 'Priority': 'high' },
-          body
-        });
+        const res = await fetch(url, { method: 'POST', body: msg });
+        if (res.ok) return true;
       } catch (_) {}
+      try {
+        await fetch(url, { method: 'POST', mode: 'no-cors', body: msg });
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function testNtfyAlert() {
+      const isAr = getLang() === 'ar';
+      const inputEl = document.getElementById('set-ntfy-topic');
+      const topic = (inputEl ? inputEl.value : '').trim();
+      if (!topic) {
+        showToast(isAr ? 'تنبيه' : 'Info', isAr ? 'أدخل اسم الموضوع أولاً.' : 'Entrez un topic ntfy.sh.', 'danger');
+        return;
+      }
+      const ok = await sendNtfyAlert(topic, 'BARBER SHOP', isAr ? 'إشعار تجريبي ناجح ✓' : 'Test notification OK ✓');
+      showToast(
+        ok ? (isAr ? 'تم الإرسال' : 'Envoyé') : (isAr ? 'فشل الإرسال' : 'Échec'),
+        topic,
+        ok ? 'success' : 'danger'
+      );
     }
 
     async function pullCloudDB(isInitial = false) {
