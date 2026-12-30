@@ -472,10 +472,7 @@
         lblSlots: 'Horaires disponibles *', dayOffWarn: 'Ce jour est un jour de fermeture. Veuillez choisir une autre date.', submitBooking: 'Confirmer la réservation',
         myHeading: 'Mes réservations et suivi en direct', myLive: 'Mise à jour automatique', noBookings: 'Vous n\'avez aucune réservation pour le moment.',
         stPending: 'En attente', stAccepted: 'Accepté ✓', stRejected: 'Refusé ✕', stAdminPending: 'En attente', stAdminAccepted: 'Accepté', stAdminRejected: 'Refusé',
-        pushNote: 'Astuce : Configurez un topic ntfy.sh dans Paramètres pour recevoir des alertes même écran éteint.',
-        btnWhatsapp: '💬 WhatsApp',
-        waAccept: (b, shop) => `Bonjour ${b.clientName}, votre rendez-vous chez ${shop} pour "${b.serviceName}" le ${b.date} à ${b.time} est ACCEPTÉ ✓.`,
-        waReject: (b, shop) => `Bonjour ${b.clientName}, désolé, votre rendez-vous chez ${shop} le ${b.date} à ${b.time} n'est pas disponible.`,
+        pushNote: 'Notifications internes actives en temps réel (et option ntfy.sh dans Paramètres).',
         reviewsBadge: '★ Avis et notes des clients', reviewsHeading: 'La confiance de nos clients fait notre force',
         reviewsSub: 'Partagez votre expérience et aidez les autres à choisir leur barbier préféré', outOfFive: 'sur 5 étoiles', reviewsCount: n => `${n} avis`,
         addReviewHeading: 'Laisser un avis', lblRevName: 'Nom *', phRevName: 'Ex: Mohamed Ali', lblRevBarber: 'Barbier (optionnel)',
@@ -520,10 +517,7 @@
         lblSlots: 'الأوقات المتاحة *', dayOffWarn: 'هذا اليوم عطلة. يرجى اختيار تاريخ آخر.', submitBooking: 'تأكيد الحجز',
         myHeading: 'حجوزاتي ومتابعة الحالة مباشرة', myLive: 'تحديث فوري', noBookings: 'ليس لديك أي حجوزات حالياً.',
         stPending: 'قيد الانتظار', stAccepted: 'مقبول ✓', stRejected: 'مرفوض ✕', stAdminPending: 'قيد الانتظار', stAdminAccepted: 'مقبول', stAdminRejected: 'مرفوض',
-        pushNote: 'نصيحة: أضف موضوع ntfy.sh في الإعدادات لتصلك إشعارات فورية والهاتف مغلق.',
-        btnWhatsapp: '💬 واتساب',
-        waAccept: (b, shop) => `مرحباً ${b.clientName}، تم قبول موعدك في ${shop} لخدمة "${b.serviceName}" يوم ${b.date} الساعة ${b.time} ✓.`,
-        waReject: (b, shop) => `مرحباً ${b.clientName}، نعتذر، الموعد في ${shop} يوم ${b.date} الساعة ${b.time} غير متاح حالياً.`,
+        pushNote: 'الإشعارات الداخلية مفعّلة في الوقت الفعلي (مع خيار ntfy.sh في الإعدادات).',
         reviewsBadge: '★ آراء وتقييمات الزبائن', reviewsHeading: 'ثقة زبائننا هي سر تميزنا',
         reviewsSub: 'شارك تجربتك وساعد الآخرين في اختيار الحلاق المناسب', outOfFive: 'من 5 نجوم', reviewsCount: n => `${n} تقييم`,
         addReviewHeading: 'أضف تقييمك بالنجوم', lblRevName: 'الاسم *', phRevName: 'مثال: محمد علي', lblRevBarber: 'الحلاق (اختياري)',
@@ -802,16 +796,6 @@
 
     function esc(str = '') { return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
 
-    function notifyClientWhatsapp(bookingId, status) {
-      const db = loadDB(), t = I18N[getLang()];
-      const b = db.bookings.find(x => x.id === bookingId);
-      if (!b) return;
-      let phone = String(b.clientPhone || '').replace(/[^\d]/g, '');
-      if (phone.length === 8) phone = '216' + phone;
-      const text = status === 'accepted' ? t.waAccept(b, db.settings.shopName) : t.waReject(b, db.settings.shopName);
-      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
-    }
-
     let selectedSlot = '', bookingFilter = 'all', selectedRating = 5, reviewStarFilter = 0;
 
     function isAdminRoute() { return window.location.hash.toLowerCase() === '#admin'; }
@@ -999,6 +983,14 @@
     function deleteReview(id) { const db = loadDB(), isAr = getLang() === 'ar'; db.reviews = (db.reviews || []).filter(r => r.id !== id); saveDB(db, { event: 'REVIEWS_UPDATED' }); showToast(isAr ? 'تم الحذف' : 'Supprimé', '', 'gold'); renderAdminDashboard(); }
     function setBookingFilter(f) { bookingFilter = f; renderAdminDashboard(); }
 
+    function deleteBooking(id) {
+      const db = loadDB(), isAr = getLang() === 'ar';
+      db.bookings = (db.bookings || []).filter(b => b.id !== id);
+      saveDB(db, { event: 'BOOKING_DELETED', id });
+      showToast(isAr ? 'تم حذف الحجز' : 'RDV supprimé', '', 'gold');
+      renderAdminDashboard();
+    }
+
     function decideBooking(id, status) {
       const db = loadDB(), isAr = getLang() === 'ar', b = db.bookings.find(x => x.id === id);
       if (!b) return;
@@ -1027,7 +1019,27 @@
       const filteredBookings = bookingFilter === 'all' ? db.bookings : db.bookings.filter(b => b.status === bookingFilter);
       const stMap = { pending: { label: t.stAdminPending, cls: 'bg-amber-500/20 text-amber-300 border-amber-500/30' }, accepted: { label: t.stAdminAccepted, cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' }, rejected: { label: t.stAdminRejected, cls: 'bg-rose-500/20 text-rose-300 border-rose-500/30' } };
       document.getElementById('admin-bookings-list').innerHTML = filteredBookings.length
-        ? filteredBookings.map(b => { const st = stMap[b.status] || stMap.pending; return `<div class="p-4 rounded-2xl bg-obsidian border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div class="space-y-1"><div class="flex items-center gap-2 flex-wrap"><span class="font-extrabold text-white text-sm">${esc(b.clientName)}</span><span class="text-xs text-zinc-400">${esc(b.clientPhone)}</span><span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${st.cls}">${st.label}</span></div><p class="text-xs text-zinc-400">${esc(b.serviceName)} • ${esc(b.barberName)} • ${esc(b.date)} • <span class="text-gold-300 font-bold">${esc(b.time)}</span> (${b.price} ${esc(db.settings.currency)})</p></div><div class="flex flex-wrap items-center gap-2 shrink-0">${b.status !== 'accepted' ? `<button onclick="decideBooking('${b.id}','accepted')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold hover:bg-emerald-500/30">${t.btnAccept}</button>` : ''}${b.status !== 'rejected' ? `<button onclick="decideBooking('${b.id}','rejected')" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold hover:bg-rose-500/30">${t.btnReject}</button>` : ''}<button onclick="notifyClientWhatsapp('${b.id}','${b.status === 'rejected' ? 'rejected' : 'accepted'}')" class="px-3 py-1.5 rounded-xl bg-gold-500/15 text-gold-300 border border-gold-500/30 text-xs font-bold hover:bg-gold-500/25">${t.btnWhatsapp}</button></div></div>`; }).join('')
+        ? filteredBookings.map(b => {
+            const st = stMap[b.status] || stMap.pending;
+            return `
+              <div class="relative p-4 rounded-2xl bg-obsidian border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <button type="button" onclick="deleteBooking('${b.id}')" aria-label="${esc(t.btnDelete)}" title="${esc(t.btnDelete)}" class="absolute top-3 right-3 w-8 h-8 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-200 hover:bg-rose-500/35 text-sm font-black flex items-center justify-center transition z-10">✕</button>
+                <div class="space-y-1 pr-10">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-extrabold text-white text-sm">${esc(b.clientName)}</span>
+                    <span class="text-xs text-zinc-400">${esc(b.clientPhone)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${st.cls}">${st.label}</span>
+                  </div>
+                  <p class="text-xs text-zinc-400">${esc(b.serviceName)} • ${esc(b.barberName)} • ${esc(b.date)} • <span class="text-gold-300 font-bold">${esc(b.time)}</span> (${b.price} ${esc(db.settings.currency)})</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  ${b.status !== 'accepted' ? `<button onclick="decideBooking('${b.id}','accepted')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold hover:bg-emerald-500/30">${t.btnAccept}</button>` : ''}
+                  ${b.status !== 'rejected' ? `<button onclick="decideBooking('${b.id}','rejected')" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold hover:bg-rose-500/30">${t.btnReject}</button>` : ''}
+                  <button type="button" onclick="deleteBooking('${b.id}')" class="px-3 py-1.5 rounded-xl bg-zinc-900 text-rose-300 border border-rose-500/30 text-xs font-bold hover:bg-rose-500/20">✕ ${t.btnDelete}</button>
+                </div>
+              </div>
+            `;
+          }).join('')
         : `<p class="text-sm text-zinc-400 text-center py-6">${t.noAdminBookings}</p>`;
 
       document.getElementById('admin-services-list').innerHTML = db.services.map(s => `<div class="luxury-card p-4 space-y-3"><div class="flex gap-2"><input id="srv-n-${s.id}" value="${esc(s.name)}" class="flex-1 px-3 py-2 rounded-xl bg-obsidian border border-zinc-800 text-sm font-bold" /><input id="srv-p-${s.id}" type="number" value="${s.price}" class="w-24 px-3 py-2 rounded-xl bg-obsidian border border-zinc-800 text-sm text-gold-300 font-bold" /></div><div class="flex justify-between items-center text-xs"><span class="text-zinc-400">${s.duration} min</span><div class="flex gap-2"><button onclick="updateService('${s.id}')" class="px-3 py-1.5 rounded-lg bg-gold-500/20 text-gold-300 font-bold">${t.btnSave}</button><button onclick="deleteService('${s.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 font-bold">${t.btnDelete}</button></div></div></div>`).join('');
