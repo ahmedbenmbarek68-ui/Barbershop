@@ -1,826 +1,237 @@
-<!DOCTYPE html>
-<html lang="fr" dir="ltr">
+<!doctype html>
+<html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BARBER SHOP - Edam Masmoudi</title>
-  <meta name="theme-color" content="#0a0a0a" />
-  <link rel="manifest" href="./manifest.json" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            obsidian: '#0a0a0a',
-            charcoal: '#141414',
-            gold: { 300: '#f3df99', 400: '#e5c158', 500: '#d4af37', 600: '#b38d22', 700: '#8a6a14' }
-          },
-          fontFamily: {
-            display: ['"Playfair Display"', 'serif'],
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            arabic: ['"Cairo"', 'sans-serif']
-          }
-        }
-      }
-    };
-  </script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Salon Élégance — حجز المواعيد</title>
   <style>
-    :root { color-scheme: dark; }
-    body { background-color: #0a0a0a; color: #f5f5f4; font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
-    body[dir="rtl"] { font-family: 'Cairo', sans-serif; }
-    .gold-gradient { background: linear-gradient(135deg, #f3df99 0%, #d4af37 45%, #8a6a14 100%); }
-    .gold-text { background: linear-gradient(135deg, #f3df99 0%, #e5c158 50%, #b38d22 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .luxury-card { background: linear-gradient(180deg, rgba(24,24,27,0.94) 0%, rgba(13,13,15,0.98) 100%); border: 1px solid rgba(212,175,55,0.22); border-radius: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.55); }
-    .gold-btn { background: linear-gradient(135deg, #e5c158 0%, #d4af37 55%, #b38d22 100%); color: #09090b; font-weight: 800; transition: transform .18s ease, box-shadow .18s ease, filter .18s ease; }
-    .gold-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(212,175,55,0.32); filter: brightness(1.05); }
-    .glass-nav { backdrop-filter: blur(16px); background: rgba(10,10,10,0.88); border-bottom: 1px solid rgba(212,175,55,0.16); }
-    .slot-btn.active { background: linear-gradient(135deg, #e5c158 0%, #b38d22 100%); color: #09090b; border-color: transparent; font-weight: 800; }
-    .scrollbar-thin::-webkit-scrollbar { height: 6px; width: 6px; }
-    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(212,175,55,0.35); border-radius: 999px; }
-    @keyframes popIn { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    .animate-pop { animation: popIn .28s ease forwards; }
+    :root{--bg:#111;--card:#1b1b1b;--gold:#d4af37;--text:#f5f5f5;--muted:#b9b9b9;--line:#333}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;padding:18px}
+    .wrap{max-width:540px;margin:16px auto}
+    .card{background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:22px;margin-bottom:16px}
+    h1{margin:0 0 6px;color:var(--gold);font-size:28px}
+    .meta{color:var(--muted);font-size:14px;line-height:1.7}
+    .btn{display:inline-block;background:var(--gold);color:#111;font-weight:700;border:0;border-radius:10px;padding:11px 16px;text-decoration:none;cursor:pointer;font-size:14px}
+    .btn-ghost{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+    .btn-danger{background:#4a1d1d;color:#ffbcbc;border:0;border-radius:8px;padding:6px 10px;cursor:pointer}
+    .btn-ok{background:#1b4332;color:#b7e4c7;border:0;border-radius:8px;padding:6px 10px;cursor:pointer}
+    label{display:block;margin:12px 0 6px;font-size:14px;color:var(--gold)}
+    input,select{width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:1px solid #444;background:#121212;color:#fff;font-size:14px}
+    .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .service-item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:9px 0;font-size:14px}
+    .booking{background:#141414;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+    .booking-top{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+    .status{font-size:12px;padding:3px 8px;border-radius:999px;background:#2b2b2b;color:var(--gold)}
+    .msg{margin-top:10px;color:#8ef5b5;font-size:14px}
+    .err{margin-top:10px;color:#ff9b9b;font-size:14px}
+    #adminSection,#loginCard{display:none}
   </style>
 </head>
-<body class="min-h-screen bg-obsidian text-stone-100 selection:bg-gold-500/30 selection:text-gold-200">
-  <header class="glass-nav sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2">
-      <a href="#home" onclick="navigate('home'); return false;" class="flex items-center gap-2.5 min-w-0 group">
-        <div class="w-9 h-9 sm:w-11 sm:h-11 shrink-0 rounded-2xl gold-gradient p-[1.5px] shadow-lg shadow-gold-500/20">
-          <div class="w-full h-full rounded-[14px] bg-obsidian flex items-center justify-center text-gold-400 font-display font-bold text-base sm:text-lg">✂</div>
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span id="brand-name" class="font-display font-bold text-sm sm:text-xl tracking-wide gold-text truncate">Edam Masmoudi</span>
-            <span id="sync-badge" class="hidden md:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>LIVE
-            </span>
-          </div>
-          <p id="brand-tagline" class="hidden sm:block text-[11px] text-zinc-400 tracking-wider uppercase truncate"></p>
-        </div>
-      </a>
-      <nav class="flex items-center gap-1 sm:gap-2 shrink-0">
-        <button onclick="navigate('home')" data-nav="home" class="nav-btn px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-sm font-semibold text-zinc-300 hover:text-gold-300 hover:bg-white/5 transition whitespace-nowrap"></button>
-        <button onclick="navigate('book')" data-nav="book" class="nav-btn px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-sm font-semibold text-zinc-300 hover:text-gold-300 hover:bg-white/5 transition whitespace-nowrap"></button>
-        <button onclick="navigate('my-bookings')" data-nav="my-bookings" class="nav-btn px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-sm font-semibold text-zinc-300 hover:text-gold-300 hover:bg-white/5 transition whitespace-nowrap"></button>
-        <button onclick="toggleLang()" id="lang-toggle" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-extrabold border border-gold-500/40 text-gold-300 hover:bg-gold-500/10 transition shrink-0"></button>
-        <button onclick="navigate('admin')" data-nav="admin" id="admin-nav-btn" title="Administration" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-zinc-800 hover:border-gold-500/40 flex items-center justify-center text-zinc-400 hover:text-gold-400 transition text-xs shrink-0">⚙</button>
-      </nav>
-    </div>
-  </header>
-
-  <div id="toast-container" class="fixed top-20 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2.5 pointer-events-none"></div>
-  <main id="app" class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10"></main>
-
-  <!-- نافذة تسجيل الدخول للإدارة -->
-  <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="luxury-card w-full max-w-md p-6 sm:p-7 space-y-5 animate-pop">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 id="admin-login-title" class="text-xl font-black gold-text"></h3>
-          <p id="admin-login-sub" class="text-xs text-zinc-400 mt-0.5"></p>
-        </div>
-        <button onclick="closeAdminLogin()" class="w-9 h-9 rounded-xl bg-zinc-900 text-zinc-400 hover:text-white">✕</button>
+<body>
+  <div class="wrap">
+    <!-- واجهة الزبون -->
+    <div id="clientSection" class="card">
+      <h1>Salon Élégance</h1>
+      <div class="meta">
+        صالون حلاقة — صفاقس، تونس<br />
+        الهاتف: <strong dir="ltr">+216 24 347 399</strong>
       </div>
-      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
-        <div>
-          <label id="lbl-admin-user" class="block text-xs font-bold text-zinc-300 mb-1.5"></label>
-          <input type="text" value="Edam Masmoudi" disabled class="w-full px-4 py-3 rounded-xl bg-zinc-900/80 border border-zinc-800 text-zinc-400 text-sm" />
+      <div class="row">
+        <a class="btn" href="tel:+21624347399">اتصل للحجز</a>
+      </div>
+
+      <h3 style="margin-top:20px;color:var(--gold)">الأسعار والخدمات</h3>
+      <div id="clientServices"></div>
+
+      <h3 style="margin-top:20px;color:var(--gold)">احجز موعدك</h3>
+      <form onsubmit="submitBooking(event)">
+        <label>الاسم الكامل</label>
+        <input id="cName" required placeholder="مثال: كريم بن صالح" />
+
+        <label>رقم الهاتف</label>
+        <input id="cPhone" required placeholder="مثال: 20123456" />
+
+        <label>الخدمة</label>
+        <select id="cService"></select>
+
+        <label>اليوم والوقت</label>
+        <input id="cTime" type="datetime-local" required />
+
+        <div class="row">
+          <button class="btn" type="submit">تأكيد طلب الموعد (SMS)</button>
         </div>
-        <div>
-          <label id="lbl-admin-pass" class="block text-xs font-bold text-zinc-300 mb-1.5"></label>
-          <input id="admin-pass-input" type="password" required class="w-full px-4 py-3 rounded-xl bg-obsidian border border-zinc-800 focus:border-gold-500 focus:outline-none text-sm" />
-          <p id="admin-login-error" class="hidden text-xs text-rose-400 mt-1.5 font-semibold"></p>
-        </div>
-        <button type="submit" id="btn-admin-login" class="w-full gold-btn py-3.5 rounded-2xl text-sm"></button>
+        <div id="cMsg" class="msg"></div>
       </form>
-      <div class="pt-3 border-t border-zinc-800/80 flex items-center justify-between text-[11px] text-zinc-500">
-        <button type="button" onclick="openForgotPasswordModal()" id="btn-forgot-password" class="text-gold-400 hover:text-gold-300 font-bold cursor-pointer"></button>
-        <button type="button" onclick="exitAdmin()" id="btn-exit-admin" class="text-zinc-400 hover:text-gold-300 cursor-pointer"></button>
-      </div>
     </div>
-  </div>
 
-  <!-- نافذة QR -->
-  <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="luxury-card w-full max-w-sm p-6 text-center space-y-4">
-      <h3 id="qr-modal-title" class="text-lg font-black gold-text"></h3>
-      <p id="qr-modal-desc" class="text-xs text-zinc-400"></p>
-      <div id="qr-code-box" class="mx-auto p-4 bg-white rounded-2xl w-fit"></div>
-      <p id="qr-url-text" class="text-[11px] text-zinc-400 break-all bg-obsidian p-2.5 rounded-xl border border-zinc-800"></p>
-      <div class="flex gap-2">
-        <button onclick="copyQrLink()" id="qr-copy-btn" class="flex-1 gold-btn py-2.5 rounded-xl text-xs"></button>
-        <button onclick="closeQrModal()" id="qr-close-btn" class="px-4 py-2.5 rounded-xl bg-zinc-800 text-xs font-bold"></button>
+    <!-- بوابة دخول الإدارة (تُفتح فقط عبر ?admin=1 أو #admin) -->
+    <div id="loginCard" class="card">
+      <h3 style="margin:0 0 8px;color:var(--gold)">دخول الإدارة (تحكم كامل)</h3>
+      <input id="adminPass" type="password" placeholder="أدخل كلمة المرور" />
+      <div class="row">
+        <button class="btn" type="button" onclick="adminLogin()">دخول</button>
+        <button class="btn btn-ghost" type="button" onclick="backToClient()">العودة لصفحة الزبائن</button>
       </div>
+      <div id="loginErr" class="err"></div>
     </div>
-  </div>
 
-  <!-- نافذة نسيت كلمة السر / تغيير كلمة السر -->
-  <div id="forgot-password-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="luxury-card w-full max-w-md p-6 space-y-4 animate-pop">
-      <div class="flex items-center justify-between">
-        <h3 id="fp-modal-title" class="text-base font-black gold-text"></h3>
-        <button type="button" onclick="closeForgotPasswordModal()" class="text-zinc-400 hover:text-white text-lg">✕</button>
+    <!-- لوحة تحكم الأدمن -->
+    <div id="adminSection" class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <h2 style="margin:0;color:var(--gold)">لوحة تحكم الأدمن</h2>
+        <button class="btn btn-ghost" type="button" onclick="logoutAdmin()">خروج</button>
       </div>
-      <p id="fp-modal-desc" class="text-xs text-zinc-400 leading-relaxed"></p>
 
-      <div class="space-y-3">
-        <button type="button" onclick="sendResetCodeViaNtfy()" id="btn-send-reset-code" class="w-full px-3 py-2.5 rounded-xl bg-gold-500/15 border border-gold-500/35 text-xs font-bold text-gold-300 hover:bg-gold-500/25"></button>
-        <p id="fp-code-status" class="hidden text-[11px] text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-xl p-2.5"></p>
+      <h3 style="margin-top:18px;color:var(--gold)">إدارة المواعيد</h3>
+      <div id="adminBookings"></div>
 
-        <form onsubmit="handleResetPassword(event)" class="space-y-3">
-          <div>
-            <label id="lbl-fp-code" class="block text-xs font-bold text-zinc-300 mb-1"></label>
-            <input id="fp-code-input" type="text" required class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 focus:border-gold-500 focus:outline-none text-sm text-white" />
-          </div>
-          <div>
-            <label id="lbl-fp-new-pass" class="block text-xs font-bold text-zinc-300 mb-1"></label>
-            <input id="fp-new-pass" type="password" required minlength="4" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 focus:border-gold-500 focus:outline-none text-sm text-white" />
-          </div>
-          <div>
-            <label id="lbl-fp-confirm-pass" class="block text-xs font-bold text-zinc-300 mb-1"></label>
-            <input id="fp-confirm-pass" type="password" required minlength="4" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 focus:border-gold-500 focus:outline-none text-sm text-white" />
-          </div>
-          <p id="fp-error" class="hidden text-xs text-rose-400 font-bold"></p>
-          <div class="flex gap-2 pt-1">
-            <button type="submit" id="btn-fp-save" class="flex-1 gold-btn py-2.5 rounded-xl text-xs"></button>
-            <button type="button" onclick="closeForgotPasswordModal()" id="btn-fp-cancel" class="px-4 py-2.5 rounded-xl bg-zinc-800 text-xs font-bold"></button>
-          </div>
-        </form>
+      <h3 style="margin-top:22px;color:var(--gold)">إضافة / تعديل خدمة وسعر</h3>
+      <div class="row">
+        <input id="sName" placeholder="اسم الخدمة (مثال: حلاقة + لحية)" style="flex:2;min-width:160px" />
+        <input id="sPrice" placeholder="السعر (مثال: 25 د.ت)" style="flex:1;min-width:110px" />
+        <button class="btn" type="button" onclick="addService()">حفظ</button>
       </div>
+      <div id="adminServices" style="margin-top:10px"></div>
     </div>
   </div>
 
   <script>
-    const DB_KEY = 'edam_barber_db_v1';
-    const LANG_KEY = 'edam_barber_lang';
-    const CHANNEL_NAME = 'edam_barber_realtime_channel';
-    const ADMIN_AUTH_KEY = 'edam_barber_admin_auth';
-    const FIREBASE_DB_URL = 'https://barber-shop-39fbe-default-rtdb.firebaseio.com/edam_barber_db.json';
+    const BOOKINGS_KEY = "elegance_bookings_v1";
+    const SERVICES_KEY = "elegance_services_v1";
+    const DEFAULT_SERVICES = [
+      { name: "حلاقة شعر", price: "15 د.ت" },
+      { name: "تهذيب لحية", price: "10 د.ت" },
+      { name: "حلاقة + لحية + عناية", price: "25 د.ت" }
+    ];
 
-    const DEFAULT_DB = {
-      settings: {
-        shopName: 'BARBER SHOP - Edam Masmoudi',
-        city: 'Radès, Tunisie',
-        phone: '+216 29 481 420',
-        adminPassword: 'edam2026',
-        ntfyTopic: '',
-        openHour: 9,
-        closeHour: 20,
-        slotInterval: 30,
-        currency: 'DT'
-      },
-      services: [
-        { id: 'srv-1', nameFr: 'Coupe classique', nameAr: 'حلاقة كلاسيكية', duration: 30, price: 20, active: true },
-        { id: 'srv-2', nameFr: 'Taille de barbe & contour', nameAr: 'تحديد وتهذيب اللحية', duration: 30, price: 15, active: true },
-        { id: 'srv-3', nameFr: 'Pack Royal Edam', nameAr: 'الباقة الملكية إدام', duration: 60, price: 35, active: true },
-        { id: 'srv-4', nameFr: 'Soin visage & vapeur', nameAr: 'عناية بالوجه بالبخار', duration: 30, price: 25, active: true }
-      ],
-      barbers: [
-        { id: 'bar-1', name: 'Edam Masmoudi', roleFr: 'Master Barber & Fondateur', roleAr: 'الحلاق الرئيسي والمؤسس', active: true },
-        { id: 'bar-2', name: 'Karim', roleFr: 'Spécialiste Dégradé', roleAr: 'مختص التدريج', active: true }
-      ],
-      bookings: [],
-      reviews: [
-        { id: 'rev-1', clientName: 'Youssef B.', rating: 5, comment: 'Précision incroyable et ambiance très classe.', date: '2026-04-10' },
-        { id: 'rev-2', clientName: 'Mehdi T.', rating: 5, comment: 'Le meilleur barber shop de la région.', date: '2026-04-14' }
-      ],
-      notifications: []
-    };
-
-    const I18N = {
-      fr: {
-        tagline: 'Précision • Élégance • Temps réel',
-        navHome: 'Accueil', navBook: 'Réserver', navMy: 'RDV', langBtn: 'AR',
-        heroBadge: 'Salon Privé • Radès',
-        heroTitle: 'L’art de la coupe masculine, en temps réel.',
-        heroSub: 'Choisissez votre service, votre barbier et votre créneau. Chaque réservation et décision est synchronisée instantanément.',
-        ctaBook: 'Réserver maintenant', ctaMy: 'Suivre mes RDV',
-        statServices: 'Services', statBarbers: 'Barbiers', statSync: 'Synchro',
-        servicesTitle: 'Services & Tarifs', servicesSub: 'Des prestations soignées avec finitions au coupe-chou.',
-        barbersTitle: 'Équipe', reviewsTitle: 'Avis clients', addReview: 'Laisser un avis',
-        bookTitle: 'Réserver un rendez-vous', bookSub: 'Créneaux mis à jour en direct.',
-        lblService: 'Service', lblBarber: 'Barbier', lblDate: 'Date', lblTime: 'Heure',
-        lblName: 'Nom complet', lblPhone: 'Téléphone', lblNotes: 'Notes (optionnel)',
-        phName: 'Ex: Ahmed Ben Ali', phPhone: 'Ex: 29481420', phNotes: 'Dégradé à blanc, contours nets...',
-        btnConfirm: 'Confirmer la réservation', slotTaken: 'Réservé',
-        errSlotTaken: 'Ce créneau vient d’être réservé. Choisissez une autre heure.',
-        bookingSuccess: 'Réservation envoyée ! En attente de confirmation.',
-        myTitle: 'Mes rendez-vous', mySub: 'Recherchez par numéro de téléphone pour suivre le statut en direct.',
-        phSearchPhone: 'Entrez votre numéro de téléphone...', btnSearch: 'Rechercher',
-        noBookings: 'Aucune réservation trouvée.',
-        statusPending: 'En attente', statusAccepted: 'Accepté', statusRefused: 'Refusé',
-        loginTitle: 'Panneau d\'administration secret', loginSub: 'Réservé uniquement à Edam Masmoudi', lblAdminUser: 'Administrateur',
-        lblAdminPass: 'Mot de passe', phAdminPass: 'Entrez le mot de passe...', errPass: 'Mot de passe incorrect.', btnLogin: 'Se connecter',
-        forgotPassBtn: 'Mot de passe oublié ?', btnExit: 'Quitter', dashTitle: 'Gestion BARBER SHOP - Edam Masmoudi',
-        tabStats: 'Stats & Réservations', tabServices: 'Services & Tarifs', tabBarbers: 'Barbiers', tabSettings: 'Paramètres',
-        btnQr: 'QR Clients', btnLogout: 'Déconnexion', btnNotif: 'Notifications', btnTestNtfy: 'Tester',
-        kpiTotal: 'Total RDV', kpiPending: 'En attente', kpiAccepted: 'Acceptés', kpiRevenue: 'Revenus estimés',
-        filterAll: 'Tous', btnAccept: 'Accepter', btnRefuse: 'Refuser', btnDelete: 'Supprimer',
-        fpTitle: 'Réinitialiser le mot de passe', fpDesc: 'Envoyez un code de vérification (via ntfy.sh si configuré, ou utilisez le code temporaire) puis définissez un nouveau mot de passe.',
-        btnSendCode: 'Envoyer le code de vérification', lblFpCode: 'Code de vérification', phFpCode: 'Ex: 482910',
-        lblFpNewPass: 'Nouveau mot de passe', lblFpConfirmPass: 'Confirmer le mot de passe', btnFpSave: 'Changer le mot de passe', btnFpCancel: 'Annuler',
-        fpErrMismatch: 'Les mots de passe ne correspondent pas.', fpErrCode: 'Code de vérification incorrect.', fpSuccess: 'Mot de passe mis à jour.',
-        notifNewBooking: 'Nouvelle réservation', notifAccepted: 'RDV accepté', notifRefused: 'RDV refusé',
-        settingsSaved: 'Paramètres enregistrés et synchronisés.', lblShopName: 'Nom du salon', lblCity: 'Ville', lblPhoneShop: 'Téléphone',
-        lblNtfyTopic: 'Sujet ntfy.sh (alertes téléphone)', phNtfyTopic: 'Ex: edam-barber-rades-9182',
-        lblOpenHour: 'Ouverture (h)', lblCloseHour: 'Fermeture (h)', lblInterval: 'Intervalle (min)', lblNewPass: 'Nouveau mot de passe admin', btnSaveSettings: 'Enregistrer',
-        qrTitle: 'QR Code Clients', qrDesc: 'Scannez pour ouvrir la page de réservation.', btnCopy: 'Copier le lien', btnClose: 'Fermer', copied: 'Lien copié !',
-        reviewNamePh: 'Votre prénom', reviewCommentPh: 'Votre commentaire...', reviewBtn: 'Publier', reviewAdded: 'Merci pour votre avis !'
-      },
-      ar: {
-        tagline: 'دقة • أناقة • مزامنة فورية',
-        navHome: 'الرئيسية', navBook: 'احجز', navMy: 'حجوزاتي', langBtn: 'FR',
-        heroBadge: 'صالون خاص • رادس',
-        heroTitle: 'فن الحلاقة الرجالية، بمزامنة فورية.',
-        heroSub: 'اختر الخدمة والحلاق والموعد المناسب. كل حجز وقرار يظهر فوراً في واجهة الزبون ولوحة الإدارة.',
-        ctaBook: 'احجز موعدك الآن', ctaMy: 'متابعة حجوزاتي',
-        statServices: 'الخدمات', statBarbers: 'الحلاقون', statSync: 'مزامنة',
-        servicesTitle: 'الخدمات والأسعار', servicesSub: 'حلاقة احترافية ولمسات دقيقة.',
-        barbersTitle: 'فريق العمل', reviewsTitle: 'آراء الزبائن', addReview: 'أضف تقييماً',
-        bookTitle: 'حجز موعد جديد', bookSub: 'المواعيد محدّثة لحظياً.',
-        lblService: 'الخدمة', lblBarber: 'الحلاق', lblDate: 'التاريخ', lblTime: 'الوقت',
-        lblName: 'الاسم الكامل', lblPhone: 'رقم الهاتف', lblNotes: 'ملاحظات (اختياري)',
-        phName: 'مثال: أحمد بن علي', phPhone: 'مثال: 29481420', phNotes: 'تدريج، تحديد لحية...',
-        btnConfirm: 'تأكيد الحجز', slotTaken: 'محجوز',
-        errSlotTaken: 'تم حجز هذا الموعد للتو. اختر توقيتاً آخر.',
-        bookingSuccess: 'تم إرسال طلب الحجز بنجاح وهو بانتظار التأكيد.',
-        myTitle: 'حجوزاتي', mySub: 'ابحث برقم الهاتف لمتابعة حالة الموعد مباشرة.',
-        phSearchPhone: 'أدخل رقم هاتفك...', btnSearch: 'بحث',
-        noBookings: 'لا توجد حجوزات مطابقة.',
-        statusPending: 'قيد الانتظار', statusAccepted: 'مقبول', statusRefused: 'مرفوض',
-        loginTitle: 'لوحة الإدارة السرية', loginSub: 'خاصة فقط بـ Edam Masmoudi', lblAdminUser: 'المدير',
-        lblAdminPass: 'كلمة المرور', phAdminPass: 'أدخل كلمة المرور...', errPass: 'كلمة المرور غير صحيحة.', btnLogin: 'دخول',
-        forgotPassBtn: 'نسيت كلمة السر؟', btnExit: 'خروج', dashTitle: 'إدارة BARBER SHOP - Edam Masmoudi',
-        tabStats: 'الإحصائيات والحجوزات', tabServices: 'الخدمات والأسعار', tabBarbers: 'الحلاقون', tabSettings: 'الإعدادات',
-        btnQr: 'QR الزبائن', btnLogout: 'تسجيل الخروج', btnNotif: 'الإشعارات', btnTestNtfy: 'اختبار',
-        kpiTotal: 'إجمالي الحجوزات', kpiPending: 'قيد الانتظار', kpiAccepted: 'المقبولة', kpiRevenue: 'الدخل التقديري',
-        filterAll: 'الكل', btnAccept: 'قبول', btnRefuse: 'رفض', btnDelete: 'حذف',
-        fpTitle: 'تغيير / استعادة كلمة السر', fpDesc: 'أرسل رمز التحقق (عبر ntfy.sh إذا كان مفعّلاً، أو استخدم الرمز المؤقت) ثم أدخل كلمة السر الجديدة.',
-        btnSendCode: 'إرسال رمز التحقق', lblFpCode: 'رمز التحقق', phFpCode: 'مثال: 482910',
-        lblFpNewPass: 'كلمة السر الجديدة', lblFpConfirmPass: 'تأكيد كلمة السر', btnFpSave: 'حفظ كلمة السر الجديدة', btnFpCancel: 'إلغاء',
-        fpErrMismatch: 'كلمتا السر غير متطابقتين.', fpErrCode: 'رمز التحقق غير صحيح.', fpSuccess: 'تم تغيير كلمة السر بنجاح.',
-        notifNewBooking: 'حجز جديد', notifAccepted: 'تم قبول الموعد', notifRefused: 'تم رفض الموعد',
-        settingsSaved: 'تم حفظ الإعدادات ومزامنتها.', lblShopName: 'اسم الصالون', lblCity: 'المدينة', lblPhoneShop: 'الهاتف',
-        lblNtfyTopic: 'موضوع ntfy.sh (تنبيهات الهاتف)', phNtfyTopic: 'مثال: edam-barber-rades-9182',
-        lblOpenHour: 'ساعة الفتح', lblCloseHour: 'ساعة الإغلاق', lblInterval: 'المدة (دقيقة)', lblNewPass: 'كلمة مرور جديدة للإدارة', btnSaveSettings: 'حفظ الإعدادات',
-        qrTitle: 'رمز QR للزبائن', qrDesc: 'امسح الرمز لفتح صفحة الحجز.', btnCopy: 'نسخ الرابط', btnClose: 'إغلاق', copied: 'تم نسخ الرابط!',
-        reviewNamePh: 'اسمك الأول', reviewCommentPh: 'اكتب رأيك...', reviewBtn: 'نشر', reviewAdded: 'شكراً لتقييمك!'
-      }
-    };
-
-    const channel = ('BroadcastChannel' in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
-    let state = {
-      route: 'home',
-      adminTab: 'stats',
-      bookingFilter: 'ALL',
-      selectedServiceId: 'srv-1',
-      selectedBarberId: 'bar-1',
-      selectedDate: new Date().toISOString().split('T')[0],
-      selectedTime: '',
-      myPhoneSearch: '',
-      lastNotifCount: 0,
-      resetCodeCache: ''
-    };
-
-    function getLang() { return localStorage.getItem(LANG_KEY) === 'ar' ? 'ar' : 'fr'; }
-    function applyLang() {
-      const lang = getLang();
-      document.documentElement.lang = lang;
-      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-      document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';
-      const t = I18N[lang];
-      document.getElementById('brand-tagline').textContent = t.tagline;
-      document.getElementById('lang-toggle').textContent = t.langBtn;
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const nav = btn.dataset.nav;
-        if (nav === 'home') btn.textContent = t.navHome;
-        if (nav === 'book') btn.textContent = t.navBook;
-        if (nav === 'my-bookings') btn.textContent = t.navMy;
-      });
-      setTxt('admin-login-title', t.loginTitle); setTxt('admin-login-sub', t.loginSub);
-      setTxt('lbl-admin-user', t.lblAdminUser); setTxt('lbl-admin-pass', t.lblAdminPass);
-      setPh('admin-pass-input', t.phAdminPass); setTxt('btn-admin-login', t.btnLogin);
-      setTxt('btn-forgot-password', t.forgotPassBtn); setTxt('btn-exit-admin', t.btnExit);
-      setTxt('fp-modal-title', t.fpTitle); setTxt('fp-modal-desc', t.fpDesc);
-      setTxt('btn-send-reset-code', t.btnSendCode); setTxt('lbl-fp-code', t.lblFpCode);
-      setPh('fp-code-input', t.phFpCode); setTxt('lbl-fp-new-pass', t.lblFpNewPass);
-      setTxt('lbl-fp-confirm-pass', t.lblFpConfirmPass); setTxt('btn-fp-save', t.btnFpSave);
-      setTxt('btn-fp-cancel', t.btnFpCancel);
-      setTxt('qr-modal-title', t.qrTitle); setTxt('qr-modal-desc', t.qrDesc);
-      setTxt('qr-copy-btn', t.btnCopy); setTxt('qr-close-btn', t.btnClose);
+    function loadJSON(key, fallback){
+      try{ return JSON.parse(localStorage.getItem(key)) || fallback; }
+      catch{ return fallback; }
     }
-    function setTxt(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
-    function setPh(id, val) { const el = document.getElementById(id); if (el) el.placeholder = val; }
-    function toggleLang() { localStorage.setItem(LANG_KEY, getLang() === 'ar' ? 'fr' : 'ar'); applyLang(); renderRoute(); }
+    function saveJSON(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
 
-    function cloneDefaultDB() { return JSON.parse(JSON.stringify(DEFAULT_DB)); }
-    function loadDB() {
-      try {
-        const raw = localStorage.getItem(DB_KEY);
-        if (!raw) { const def = cloneDefaultDB(); localStorage.setItem(DB_KEY, JSON.stringify(def)); return def; }
-        const parsed = JSON.parse(raw);
-        return { ...cloneDefaultDB(), ...parsed, settings: { ...DEFAULT_DB.settings, ...(parsed.settings || {}) } };
-      } catch (_) { return cloneDefaultDB(); }
+    function renderServices(){
+      const services = loadJSON(SERVICES_KEY, DEFAULT_SERVICES);
+      const select = document.getElementById("cService");
+      const clientBox = document.getElementById("clientServices");
+      const adminBox = document.getElementById("adminServices");
+
+      select.innerHTML = services.map(s => `<option value="${esc(s.name)} (${esc(s.price)})">${esc(s.name)} — ${esc(s.price)}</option>`).join("");
+      clientBox.innerHTML = services.map(s => `<div class="service-item"><span>${esc(s.name)}</span><strong>${esc(s.price)}</strong></div>`).join("");
+      adminBox.innerHTML = services.map((s, i) => `
+        <div class="service-item">
+          <span>${esc(s.name)} — <strong>${esc(s.price)}</strong></span>
+          <button class="btn-danger" onclick="delService(${i})">حذف</button>
+        </div>
+      `).join("");
     }
 
-    function saveDB(db, meta = {}) {
-      localStorage.setItem(DB_KEY, JSON.stringify(db));
-      syncToCloud(db);
-      if (channel) channel.postMessage({ type: 'DB_UPDATED', meta, ts: Date.now() });
-    }
-
-    async function syncToCloud(db) {
-      try {
-        await fetch(FIREBASE_DB_URL, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(db)
-        });
-      } catch (_) {}
-    }
-
-    async function pullFromCloud() {
-      try {
-        const res = await fetch(`${FIREBASE_DB_URL}?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) return;
-        const cloudDB = await res.json();
-        if (!cloudDB || typeof cloudDB !== 'object') return;
-        const localRaw = localStorage.getItem(DB_KEY);
-        const merged = { ...cloneDefaultDB(), ...cloudDB, settings: { ...DEFAULT_DB.settings, ...(cloudDB.settings || {}) } };
-        const mergedStr = JSON.stringify(merged);
-        if (mergedStr !== localRaw) {
-          localStorage.setItem(DB_KEY, mergedStr);
-          handleExternalUpdate({ event: 'CLOUD_SYNC' });
-        }
-      } catch (_) {}
-    }
-
-    async function sendNtfyAlert(topic, title, message) {
-      const cleanTopic = (topic || '').trim();
-      if (!cleanTopic) return false;
-      try {
-        const res = await fetch(`https://ntfy.sh/${encodeURIComponent(cleanTopic)}`, {
-          method: 'POST',
-          headers: { 'Title': title || 'BARBER SHOP', 'Priority': 'high' },
-          body: message
-        });
-        return res.ok;
-      } catch (_) { return false; }
-    }
-
-    function showToast(title, body, type = 'gold') {
-      const wrap = document.getElementById('toast-container');
-      const card = document.createElement('div');
-      const border = type === 'success' ? 'border-emerald-500/40' : type === 'danger' ? 'border-rose-500/40' : 'border-gold-500/45';
-      card.className = `pointer-events-auto luxury-card ${border} p-4 flex items-start gap-3 animate-pop`;
-      card.innerHTML = `<div class="w-2.5 h-2.5 rounded-full mt-1.5 ${type === 'success' ? 'bg-emerald-400' : type === 'danger' ? 'bg-rose-400' : 'bg-gold-400'}"></div><div class="flex-1 min-w-0"><p class="text-sm font-extrabold text-white truncate">${esc(title)}</p>${body ? `<p class="text-xs text-zinc-300 mt-0.5">${esc(body)}</p>` : ''}</div><button onclick="this.parentElement.remove()" class="text-zinc-500 hover:text-white text-xs">✕</button>`;
-      wrap.prepend(card);
-      setTimeout(() => card.remove(), 5000);
-    }
-
-    function playChime() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.14);
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(); osc.stop(ctx.currentTime + 0.36);
-      } catch (_) {}
-    }
-
-    async function requestBrowserNotifications() {
-      if (!('Notification' in window)) return;
-      if (Notification.permission === 'default') await Notification.requestPermission();
-      showToast(getLang() === 'ar' ? 'تم تفعيل التنبيهات' : 'Notifications activées', '', 'success');
-    }
-
-    function pushNotification(db, title, body, target = 'all', bookingId = null) {
-      db.notifications.unshift({ id: 'notif-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), title, body, target, bookingId, createdAt: new Date().toISOString() });
-      db.notifications = db.notifications.slice(0, 50);
-    }
-
-    function handleExternalUpdate(meta = {}) {
-      const db = loadDB();
-      if (db.notifications.length > state.lastNotifCount) {
-        const latest = db.notifications[0];
-        state.lastNotifCount = db.notifications.length;
-        const isAdmin = isAdminAuthenticated();
-        if ((latest.target === 'admin' && isAdmin) || latest.target === 'all' || (latest.target === 'client' && !isAdmin)) {
-          playChime();
-          showToast(latest.title, latest.body, 'gold');
-          if ('Notification' in window && Notification.permission === 'granted') {
-            try { new Notification(latest.title, { body: latest.body }); } catch (_) {}
-          }
-        }
-      }
-      if (state.route === 'admin' && isAdminAuthenticated()) renderAdmin();
-      else if (state.route === 'my-bookings') renderMyBookings();
-      else if (state.route === 'book') renderBook();
-      else if (state.route === 'home') renderHome();
-      const badge = document.getElementById('sync-badge');
-      if (badge) { badge.classList.add('ring-2', 'ring-gold-400/60'); setTimeout(() => badge.classList.remove('ring-2', 'ring-gold-400/60'), 700); }
-    }
-
-    function isAdminAuthenticated() { return sessionStorage.getItem(ADMIN_AUTH_KEY) === '1'; }
-    function openAdminLogin() {
-      document.getElementById('admin-pass-input').value = '';
-      document.getElementById('admin-login-error').classList.add('hidden');
-      document.getElementById('admin-login-modal').classList.remove('hidden');
-    }
-    function closeAdminLogin() { document.getElementById('admin-login-modal').classList.add('hidden'); }
-    function handleAdminLogin(e) {
+    function submitBooking(e){
       e.preventDefault();
-      const db = loadDB();
-      const pass = document.getElementById('admin-pass-input').value.trim();
-      if (pass === db.settings.adminPassword) {
-        sessionStorage.setItem(ADMIN_AUTH_KEY, '1');
-        closeAdminLogin();
-        state.route = 'admin';
-        location.hash = '#admin';
-        renderRoute();
+      const name = document.getElementById("cName").value.trim();
+      const phone = document.getElementById("cPhone").value.trim();
+      const service = document.getElementById("cService").value;
+      const time = document.getElementById("cTime").value.replace("T", " ");
+
+      const bookings = loadJSON(BOOKINGS_KEY, []);
+      bookings.unshift({ id: Date.now(), name, phone, service, time, status: "قيد الانتظار" });
+      saveJSON(BOOKINGS_KEY, bookings);
+
+      const text =
+        `موعد جديد في Salon Élégance:\n` +
+        `الاسم: ${name}\n` +
+        `الهاتف: ${phone}\n` +
+        `الخدمة: ${service}\n` +
+        `الموعد: ${time}`;
+
+      const myNumber = "+21624347399";
+      document.getElementById("cMsg").textContent = "جاري فتح تطبيق الرسائل لإرسال طلب الموعد...";
+      window.location.href = `sms:${myNumber}?body=${encodeURIComponent(text)}`;
+
+      e.target.reset();
+    }
+
+    function renderBookings(){
+      const bookings = loadJSON(BOOKINGS_KEY, []);
+      const box = document.getElementById("adminBookings");
+      if(!bookings.length){
+        box.innerHTML = `<div class="meta">لا توجد مواعيد مسجلة حالياً.</div>`;
+        return;
+      }
+      box.innerHTML = bookings.map((b, i) => `
+        <div class="booking">
+          <div class="booking-top">
+            <span>${esc(b.name)} (${esc(b.phone)})</span>
+            <span class="status">${esc(b.status)}</span>
+          </div>
+          <div class="meta">${esc(b.service)} — ${esc(b.time)}</div>
+          <div class="row">
+            <button class="btn-ok" onclick="setStatus(${i}, 'مؤكد')">تأكيد</button>
+            <button class="btn-danger" onclick="delBooking(${i})">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function setStatus(i, status){
+      const bookings = loadJSON(BOOKINGS_KEY, []);
+      if(bookings[i]){ bookings[i].status = status; saveJSON(BOOKINGS_KEY, bookings); renderBookings(); }
+    }
+    function delBooking(i){
+      const bookings = loadJSON(BOOKINGS_KEY, []);
+      bookings.splice(i, 1); saveJSON(BOOKINGS_KEY, bookings); renderBookings();
+    }
+    function addService(){
+      const name = document.getElementById("sName").value.trim();
+      const price = document.getElementById("sPrice").value.trim();
+      if(!name || !price) return;
+      const services = loadJSON(SERVICES_KEY, DEFAULT_SERVICES);
+      const existing = services.findIndex(s => s.name === name);
+      if(existing >= 0) services[existing].price = price;
+      else services.push({ name, price });
+      saveJSON(SERVICES_KEY, services);
+      document.getElementById("sName").value = "";
+      document.getElementById("sPrice").value = "";
+      renderServices();
+    }
+    function delService(i){
+      const services = loadJSON(SERVICES_KEY, DEFAULT_SERVICES);
+      services.splice(i, 1); saveJSON(SERVICES_KEY, services); renderServices();
+    }
+
+    function backToClient(){
+      document.getElementById("loginCard").style.display = "none";
+      document.getElementById("adminSection").style.display = "none";
+      document.getElementById("clientSection").style.display = "block";
+    }
+    function adminLogin(){
+      const p = document.getElementById("adminPass").value;
+      if(p === "admin123"){
+        document.getElementById("loginErr").textContent = "";
+        document.getElementById("loginCard").style.display = "none";
+        document.getElementById("clientSection").style.display = "none";
+        document.getElementById("adminSection").style.display = "block";
+        renderBookings();
+        renderServices();
       } else {
-        const err = document.getElementById('admin-login-error');
-        err.textContent = I18N[getLang()].errPass;
-        err.classList.remove('hidden');
+        document.getElementById("loginErr").textContent = "كلمة المرور غير صحيحة.";
       }
     }
-    function exitAdmin() { sessionStorage.removeItem(ADMIN_AUTH_KEY); closeAdminLogin(); navigate('home'); }
-
-    function openForgotPasswordModal() {
-      const t = I18N[getLang()];
-      document.getElementById('fp-error').classList.add('hidden');
-      document.getElementById('fp-code-status').classList.add('hidden');
-      document.getElementById('fp-code-input').value = '';
-      document.getElementById('fp-new-pass').value = '';
-      document.getElementById('fp-confirm-pass').value = '';
-      document.getElementById('fp-error').textContent = '';
-      setTxt('fp-modal-title', t.fpTitle);
-      document.getElementById('forgot-password-modal').classList.remove('hidden');
+    function logoutAdmin(){
+      document.getElementById("adminPass").value = "";
+      backToClient();
+    }
+    function esc(str){
+      return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     }
 
-    function closeForgotPasswordModal() {
-      document.getElementById('forgot-password-modal').classList.add('hidden');
+    renderServices();
+    const params = new URLSearchParams(location.search);
+    if(params.get("admin") === "1" || location.hash === "#admin"){
+      document.getElementById("clientSection").style.display = "none";
+      document.getElementById("loginCard").style.display = "block";
+      document.getElementById("adminPass").focus();
     }
-
-    async function sendResetCodeViaNtfy() {
-      const db = loadDB();
-      const isAr = getLang() === 'ar';
-      state.resetCodeCache = String(Math.floor(100000 + Math.random() * 900000));
-      const statusEl = document.getElementById('fp-code-status');
-      const topic = (db.settings.ntfyTopic || '').trim();
-
-      if (topic) {
-        const ok = await sendNtfyAlert(topic, db.settings.shopName, `Code reset: ${state.resetCodeCache}`);
-        statusEl.textContent = ok
-          ? (isAr ? `تم إرسال الرمز إلى ntfy (${topic}).` : `Code envoyé vers ntfy (${topic}).`)
-          : (isAr ? `تعذر الإرسال، رمز التحقق المؤقت: ${state.resetCodeCache}` : `Envoi impossible, code temporaire : ${state.resetCodeCache}`);
-      } else {
-        statusEl.textContent = isAr
-          ? `لم يتم ضبط ntfy.sh بعد. رمز التحقق المؤقت: ${state.resetCodeCache}`
-          : `ntfy.sh non configuré. Code temporaire : ${state.resetCodeCache}`;
-      }
-      statusEl.classList.remove('hidden');
-    }
-
-    function handleResetPassword(e) {
-      e.preventDefault();
-      const t = I18N[getLang()];
-      const errEl = document.getElementById('fp-error');
-      const code = document.getElementById('fp-code-input').value.trim();
-      const np = document.getElementById('fp-new-pass').value.trim();
-      const cp = document.getElementById('fp-confirm-pass').value.trim();
-
-      if (np !== cp) {
-        errEl.textContent = t.fpErrMismatch;
-        errEl.classList.remove('hidden');
-        return;
-      }
-      if (!state.resetCodeCache || code !== state.resetCodeCache) {
-        errEl.textContent = t.fpErrCode;
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      const db = loadDB();
-      db.settings.adminPassword = np;
-      saveDB(db, { event: 'PASSWORD_UPDATED' });
-      state.resetCodeCache = '';
-      closeForgotPasswordModal();
-      showToast(t.fpSuccess, '', 'success');
-    }
-
-    function logoutAdmin() { sessionStorage.removeItem(ADMIN_AUTH_KEY); renderRoute(); }
-
-    function navigate(route) {
-      state.route = route;
-      location.hash = route === 'home' ? '#home' : `#${route}`;
-      renderRoute();
-    }
-    function renderRoute() {
-      applyLang();
-      const hash = (location.hash || '#home').replace('#', '');
-      if (hash === 'admin') {
-        state.route = 'admin';
-        if (!isAdminAuthenticated()) { renderHome(); openAdminLogin(); return; }
-      } else if (['home', 'book', 'my-bookings'].includes(hash)) { state.route = hash; }
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.nav === state.route;
-        btn.classList.toggle('bg-gold-500/15', active);
-        btn.classList.toggle('text-gold-300', active);
-      });
-      if (state.route === 'home') renderHome();
-      else if (state.route === 'book') renderBook();
-      else if (state.route === 'my-bookings') renderMyBookings();
-      else if (state.route === 'admin') renderAdmin();
-    }
-
-    function renderHome() {
-      const db = loadDB(); const lang = getLang(); const t = I18N[lang];
-      const activeServices = db.services.filter(s => s.active);
-      const activeBarbers = db.barbers.filter(b => b.active);
-      document.getElementById('app').innerHTML = `
-        <section class="luxury-card p-6 sm:p-12 relative overflow-hidden">
-          <div class="relative z-10 max-w-2xl space-y-5">
-            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-gold-500/15 text-gold-300 border border-gold-500/30">${t.heroBadge}</span>
-            <h1 class="text-3xl sm:text-5xl font-black leading-tight gold-text">${t.heroTitle}</h1>
-            <p class="text-zinc-300 text-sm sm:text-base leading-relaxed">${t.heroSub}</p>
-            <div class="flex flex-wrap gap-3 pt-2">
-              <button onclick="navigate('book')" class="gold-btn px-6 py-3.5 rounded-2xl text-sm">${t.ctaBook}</button>
-              <button onclick="navigate('my-bookings')" class="px-6 py-3.5 rounded-2xl text-sm font-bold border border-zinc-700 hover:border-gold-500/50 text-zinc-200">${t.ctaMy}</button>
-            </div>
-            <div class="grid grid-cols-3 gap-3 pt-4 max-w-md">
-              <div class="bg-obsidian/80 border border-zinc-800/90 rounded-2xl p-3.5"><p class="text-2xl font-black gold-text">${activeServices.length}</p><p class="text-[11px] text-zinc-400">${t.statServices}</p></div>
-              <div class="bg-obsidian/80 border border-zinc-800/90 rounded-2xl p-3.5"><p class="text-2xl font-black gold-text">${activeBarbers.length}</p><p class="text-[11px] text-zinc-400">${t.statBarbers}</p></div>
-              <div class="bg-obsidian/80 border border-zinc-800/90 rounded-2xl p-3.5"><p class="text-2xl font-black text-emerald-400">LIVE</p><p class="text-[11px] text-zinc-400">${t.statSync}</p></div>
-            </div>
-          </div>
-        </section>
-        <section class="mt-10 space-y-5">
-          <div><h2 class="text-2xl font-black gold-text">${t.servicesTitle}</h2><p class="text-sm text-zinc-400">${t.servicesSub}</p></div>
-          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            ${activeServices.map(s => `<div class="luxury-card p-5 flex flex-col justify-between gap-4"><div><p class="font-extrabold text-base text-white">${esc(lang === 'ar' ? s.nameAr : s.nameFr)}</p><p class="text-xs text-zinc-400 mt-1">${s.duration} min</p></div><div class="flex items-center justify-between pt-3 border-t border-zinc-800/80"><span class="text-lg font-black gold-text">${s.price} ${db.settings.currency}</span><button onclick="state.selectedServiceId='${s.id}'; navigate('book');" class="px-3.5 py-1.5 rounded-xl bg-gold-500/15 text-gold-300 text-xs font-bold hover:bg-gold-500/25">${t.ctaBook}</button></div></div>`).join('')}
-          </div>
-        </section>
-        <section class="mt-10 grid lg:grid-cols-2 gap-6">
-          <div class="luxury-card p-6 space-y-4"><h3 class="text-xl font-black gold-text">${t.barbersTitle}</h3><div class="space-y-3">${activeBarbers.map(b => `<div class="flex items-center justify-between p-3.5 rounded-2xl bg-obsidian/80 border border-zinc-800"><div><p class="font-bold text-sm text-white">${esc(b.name)}</p><p class="text-xs text-zinc-400">${esc(lang === 'ar' ? b.roleAr : b.roleFr)}</p></div><span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300">LIVE</span></div>`).join('')}</div></div>
-          <div class="luxury-card p-6 space-y-4"><h3 class="text-xl font-black gold-text">${t.reviewsTitle}</h3><div class="space-y-3 max-h-64 overflow-y-auto scrollbar-thin pr-1">${db.reviews.map(r => `<div class="p-3.5 rounded-2xl bg-obsidian/80 border border-zinc-800"><div class="flex items-center justify-between"><span class="font-bold text-sm text-white">${esc(r.clientName)}</span><span class="text-gold-400 text-xs">${'★'.repeat(r.rating)}</span></div><p class="text-xs text-zinc-300 mt-1">${esc(r.comment)}</p></div>`).join('')}</div><form onsubmit="submitReview(event)" class="pt-2 border-t border-zinc-800 grid sm:grid-cols-3 gap-2"><input id="rev-name" required placeholder="${t.reviewNamePh}" class="px-3 py-2 rounded-xl bg-obsidian border border-zinc-800 text-xs" /><input id="rev-comment" required placeholder="${t.reviewCommentPh}" class="px-3 py-2 rounded-xl bg-obsidian border border-zinc-800 text-xs sm:col-span-2" /><button class="gold-btn py-2 rounded-xl text-xs sm:col-span-3">${t.reviewBtn}</button></form></div>
-        </section>`;
-    }
-
-    function submitReview(e) {
-      e.preventDefault();
-      const db = loadDB();
-      db.reviews.unshift({ id: 'rev-' + Date.now(), clientName: document.getElementById('rev-name').value.trim(), rating: 5, comment: document.getElementById('rev-comment').value.trim(), date: new Date().toISOString().split('T')[0] });
-      saveDB(db, { event: 'NEW_REVIEW' });
-      showToast(I18N[getLang()].reviewAdded, '', 'success');
-      renderHome();
-    }
-
-    function generateSlots(db, dateStr, barberId) {
-      const slots = [];
-      const start = db.settings.openHour * 60;
-      const end = db.settings.closeHour * 60;
-      const step = db.settings.slotInterval || 30;
-      const taken = new Set(db.bookings.filter(b => b.date === dateStr && b.barberId === barberId && b.status !== 'REFUSED').map(b => b.time));
-      for (let m = start; m < end; m += step) {
-        const hh = String(Math.floor(m / 60)).padStart(2, '0');
-        const mm = String(m % 60).padStart(2, '0');
-        const time = `${hh}:${mm}`;
-        slots.push({ time, taken: taken.has(time) });
-      }
-      return slots;
-    }
-
-    function renderBook() {
-      const db = loadDB(); const lang = getLang(); const t = I18N[lang];
-      const services = db.services.filter(s => s.active);
-      const barbers = db.barbers.filter(b => b.active);
-      if (!services.some(s => s.id === state.selectedServiceId)) state.selectedServiceId = services[0]?.id || '';
-      if (!barbers.some(b => b.id === state.selectedBarberId)) state.selectedBarberId = barbers[0]?.id || '';
-      const slots = generateSlots(db, state.selectedDate, state.selectedBarberId);
-      if (!slots.some(s => s.time === state.selectedTime && !s.taken)) state.selectedTime = slots.find(s => !s.taken)?.time || '';
-      document.getElementById('app').innerHTML = `
-        <div class="max-w-3xl mx-auto luxury-card p-6 sm:p-8 space-y-6">
-          <div><h1 class="text-2xl sm:text-3xl font-black gold-text">${t.bookTitle}</h1><p class="text-sm text-zinc-400 mt-1">${t.bookSub}</p></div>
-          <form onsubmit="submitBooking(event)" class="space-y-5">
-            <div class="grid sm:grid-cols-2 gap-4">
-              <div><label class="block text-xs font-bold text-zinc-300 mb-1.5">${t.lblService}</label><select id="bk-service" onchange="state.selectedServiceId=this.value; renderBook();" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-zinc-800 text-sm">${services.map(s => `<option value="${s.id}" ${s.id === state.selectedServiceId ? 'selected' : ''}>${esc(lang === 'ar' ? s.nameAr : s.nameFr)} (${s.price} ${db.settings.currency})</option>`).join('')}</select></div>
-              <div><label class="block text-xs font-bold text-zinc-300 mb-1.5">${t.lblBarber}</label><select id="bk-barber" onchange="state.selectedBarberId=this.value; renderBook();" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-zinc-800 text-sm">${barbers.map(b => `<option value="${b.id}" ${b.id === state.selectedBarberId ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></div>
-            </div>
-            <div class="grid sm:grid-cols-2 gap-4">
-              <div><label class="block text-xs font-bold text-zinc-300 mb-1.5">${t.lblDate}</label><input id="bk-date" type="date" value="${state.selectedDate}" min="${new Date().toISOString().split('T')[0]}" onchange="state.selectedDate=this.value; renderBook();" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-zinc-800 text-sm" /></div>
-              <div><label class="block text-xs font-bold text-zinc-300 mb-1.5">${t.lblTime}</label><div class="grid grid-cols-3 gap-2 max-h-40 overflow-y-auto scrollbar-thin p-1">${slots.map(sl => `<button type="button" ${sl.taken ? 'disabled' : ''} onclick="state.selectedTime='${sl.time}'; renderBook();" class="slot-btn py-2 rounded-xl text-xs border ${sl.taken ? 'bg-zinc-900/60 border-zinc-800 text-zinc-600 line-through cursor-not-allowed' : state.selectedTime === sl.time ? 'active' : 'bg-obsidian border-zinc-800 text-zinc-200 hover:border-gold-500/50'}">${sl.time}</button>`).join('')}</div></div>
-            </div>
-            <div class="grid sm:grid-cols-2 gap-4">
-              <div><label class="block text-xs font-bold text-zinc-300 mb-1.5">${t.lblName}</label><input id="bk-name" required placeholder="${t.phName}" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-zinc-800 text-sm" /></div>
-              <div><label class="block text-xs font-bold text-zinc-300 mb-1.5">${t.lblPhone}</label><input id="bk-phone" required placeholder="${t.phPhone}" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-zinc-800 text-sm" /></div>
-            </div>
-            <div><label class="block text-xs font-bold text-zinc-300 mb-1.5">${t.lblNotes}</label><input id="bk-notes" placeholder="${t.phNotes}" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-zinc-800 text-sm" /></div>
-            <button type="submit" class="w-full gold-btn py-4 rounded-2xl text-sm">${t.btnConfirm}</button>
-          </form>
-        </div>`;
-    }
-
-    async function submitBooking(e) {
-      e.preventDefault();
-      const db = loadDB(); const lang = getLang(); const t = I18N[lang];
-      const serviceId = document.getElementById('bk-service').value;
-      const barberId = document.getElementById('bk-barber').value;
-      const date = document.getElementById('bk-date').value;
-      const time = state.selectedTime;
-      const clientName = document.getElementById('bk-name').value.trim();
-      const clientPhone = document.getElementById('bk-phone').value.trim();
-      const notes = document.getElementById('bk-notes').value.trim();
-      const conflict = db.bookings.some(b => b.date === date && b.barberId === barberId && b.time === time && b.status !== 'REFUSED');
-      if (conflict || !time) { showToast(t.errSlotTaken, '', 'danger'); renderBook(); return; }
-      const srv = db.services.find(s => s.id === serviceId) || db.services[0];
-      const bar = db.barbers.find(b => b.id === barberId) || db.barbers[0];
-      const booking = { id: 'bk-' + Date.now(), serviceId: srv.id, serviceName: lang === 'ar' ? srv.nameAr : srv.nameFr, price: srv.price, barberId: bar.id, barberName: bar.name, date, time, clientName, clientPhone, notes, status: 'PENDING', createdAt: new Date().toISOString() };
-      db.bookings.unshift(booking);
-      pushNotification(db, `${t.notifNewBooking} — ${clientName}`, `${booking.serviceName} • ${date} ${time}`, 'admin', booking.id);
-      saveDB(db, { event: 'NEW_BOOKING', bookingId: booking.id });
-      if (db.settings.ntfyTopic) {
-        await sendNtfyAlert(db.settings.ntfyTopic, `${t.notifNewBooking} - ${db.settings.shopName}`, `${clientName} (${clientPhone}) • ${booking.serviceName} • ${date} ${time}`);
-      }
-      state.myPhoneSearch = clientPhone;
-      showToast(t.bookingSuccess, `${date} • ${time}`, 'success');
-      navigate('my-bookings');
-    }
-
-    function renderMyBookings() {
-      const db = loadDB(); const lang = getLang(); const t = I18N[lang];
-      const q = state.myPhoneSearch.trim();
-      const list = q ? db.bookings.filter(b => b.clientPhone.replace(/\s+/g, '').includes(q.replace(/\s+/g, ''))) : db.bookings.slice(0, 10);
-      document.getElementById('app').innerHTML = `
-        <div class="max-w-3xl mx-auto space-y-6">
-          <div class="luxury-card p-6 space-y-4">
-            <div><h1 class="text-2xl font-black gold-text">${t.myTitle}</h1><p class="text-sm text-zinc-400">${t.mySub}</p></div>
-            <form onsubmit="event.preventDefault(); state.myPhoneSearch=document.getElementById('my-phone-input').value; renderMyBookings();" class="flex gap-2">
-              <input id="my-phone-input" value="${esc(state.myPhoneSearch)}" placeholder="${t.phSearchPhone}" class="flex-1 px-4 py-3 rounded-xl bg-obsidian border border-zinc-800 text-sm" />
-              <button class="gold-btn px-6 rounded-xl text-sm">${t.btnSearch}</button>
-            </form>
-          </div>
-          <div class="space-y-3">
-            ${list.length ? list.map(b => `<div class="luxury-card p-5 flex flex-wrap items-center justify-between gap-4"><div><div class="flex items-center gap-2"><span class="font-extrabold text-white">${esc(b.clientName)}</span><span class="text-xs text-zinc-400">${esc(b.clientPhone)}</span>${statusBadge(b.status, t)}</div><p class="text-xs text-zinc-300 mt-1">${esc(b.serviceName)} • ${esc(b.barberName)} • ${b.date} • <span class="text-gold-300 font-bold">${b.time}</span></p></div><span class="text-sm font-black gold-text">${b.price} ${db.settings.currency}</span></div>`).join('') : `<div class="luxury-card p-8 text-center text-zinc-400 text-sm">${t.noBookings}</div>`}
-          </div>
-        </div>`;
-    }
-
-    function statusBadge(status, t) {
-      if (status === 'ACCEPTED') return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${t.statusAccepted}</span>`;
-      if (status === 'REFUSED') return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">${t.statusRefused}</span>`;
-      return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">${t.statusPending}</span>`;
-    }
-
-    function renderAdmin() {
-      const db = loadDB(); const lang = getLang(); const t = I18N[lang];
-      const total = db.bookings.length;
-      const pending = db.bookings.filter(b => b.status === 'PENDING').length;
-      const accepted = db.bookings.filter(b => b.status === 'ACCEPTED').length;
-      const revenue = db.bookings.filter(b => b.status === 'ACCEPTED').reduce((sum, b) => sum + Number(b.price || 0), 0);
-      const filteredBookings = db.bookings.filter(b => state.bookingFilter === 'ALL' ? true : b.status === state.bookingFilter);
-      document.getElementById('app').innerHTML = `
-        <div class="space-y-6">
-          <div class="luxury-card p-6 flex flex-wrap items-center justify-between gap-4">
-            <div><h1 class="text-2xl font-black gold-text">${t.dashTitle}</h1><p class="text-xs text-zinc-400">${t.tagline}</p></div>
-            <div class="flex flex-wrap gap-2">
-              <button onclick="openQrModal()" class="px-4 py-2.5 rounded-xl bg-zinc-900 border border-gold-500/30 text-xs font-bold text-gold-300">${t.btnQr}</button>
-              <button onclick="requestBrowserNotifications()" class="px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs font-bold text-zinc-200">🔔 ${t.btnNotif}</button>
-              <button onclick="logoutAdmin()" class="px-4 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs font-bold text-rose-300">${t.btnLogout}</button>
-            </div>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            ${[['stats', t.tabStats], ['services', t.tabServices], ['barbers', t.tabBarbers], ['settings', t.tabSettings]].map(([id, label]) => `<button onclick="state.adminTab='${id}'; renderAdmin();" class="px-4 py-2.5 rounded-xl text-xs font-extrabold ${state.adminTab === id ? 'gold-btn' : 'bg-zinc-900 text-zinc-300 border border-zinc-800'}">${label}</button>`).join('')}
-          </div>
-          ${state.adminTab === 'stats' ? `
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div class="luxury-card p-5"><p class="text-xs text-zinc-400">${t.kpiTotal}</p><p class="text-3xl font-black gold-text mt-1">${total}</p></div>
-              <div class="luxury-card p-5"><p class="text-xs text-zinc-400">${t.kpiPending}</p><p class="text-3xl font-black text-amber-300 mt-1">${pending}</p></div>
-              <div class="luxury-card p-5"><p class="text-xs text-zinc-400">${t.kpiAccepted}</p><p class="text-3xl font-black text-emerald-300 mt-1">${accepted}</p></div>
-              <div class="luxury-card p-5"><p class="text-xs text-zinc-400">${t.kpiRevenue}</p><p class="text-3xl font-black gold-text mt-1">${revenue} ${db.settings.currency}</p></div>
-            </div>
-            <div class="luxury-card p-6 space-y-4">
-              <div class="flex flex-wrap gap-2">
-                ${[['ALL', t.filterAll], ['PENDING', t.statusPending], ['ACCEPTED', t.statusAccepted], ['REFUSED', t.statusRefused]].map(([f, lbl]) => `<button onclick="state.bookingFilter='${f}'; renderAdmin();" class="px-3.5 py-1.5 rounded-xl text-xs font-bold ${state.bookingFilter === f ? 'bg-gold-500/20 text-gold-300 border border-gold-500/40' : 'bg-obsidian text-zinc-400 border border-zinc-800'}">${lbl}</button>`).join('')}
-              </div>
-              <div class="space-y-3">
-                ${filteredBookings.length ? filteredBookings.map(b => `
-                  <div class="relative p-4 rounded-2xl bg-obsidian/90 border border-zinc-800 flex flex-wrap items-center justify-between gap-4">
-                    <button type="button" onclick="event.stopPropagation(); deleteBooking('${b.id}');" title="${t.btnDelete}" class="absolute top-3 right-3 w-7 h-7 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 hover:bg-rose-500/30 hover:text-white flex items-center justify-center text-xs font-black">✕</button>
-                    <div class="pr-8">
-                      <div class="flex items-center gap-2 flex-wrap"><span class="font-extrabold text-white">${esc(b.clientName)}</span><span class="text-xs text-zinc-400">${esc(b.clientPhone)}</span>${statusBadge(b.status, t)}</div>
-                      <p class="text-xs text-zinc-300 mt-1">${esc(b.serviceName)} • ${esc(b.barberName)} • ${b.date} • <span class="text-gold-300 font-bold">${b.time}</span> (${b.price} ${db.settings.currency})</p>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                      <button type="button" onclick="updateBookingStatus('${b.id}','ACCEPTED')" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold">${t.btnAccept}</button>
-                      <button type="button" onclick="updateBookingStatus('${b.id}','REFUSED')" class="px-3.5 py-2 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold">${t.btnRefuse}</button>
-                      <button type="button" onclick="event.stopPropagation(); deleteBooking('${b.id}');" class="px-3.5 py-2 rounded-xl bg-zinc-900 text-rose-300 border border-rose-500/30 text-xs font-bold hover:bg-rose-500/20">✕ ${t.btnDelete}</button>
-                    </div>
-                  </div>`).join('') : `<p class="text-sm text-zinc-500 text-center py-6">${t.noBookings}</p>`}
-              </div>
-            </div>` : ''}
-          ${state.adminTab === 'services' ? `<div class="luxury-card p-6 space-y-4"><form onsubmit="addService(event)" class="grid sm:grid-cols-4 gap-2"><input id="srv-fr" required placeholder="Nom FR" class="px-3 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-xs" /><input id="srv-ar" required placeholder="الاسم AR" class="px-3 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-xs" /><input id="srv-price" type="number" required placeholder="Prix" class="px-3 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-xs" /><button class="gold-btn rounded-xl text-xs py-2.5">+</button></form><div class="space-y-2">${db.services.map(s => `<div class="flex items-center justify-between p-3.5 rounded-xl bg-obsidian border border-zinc-800"><span class="text-sm font-bold">${esc(s.nameFr)} / ${esc(s.nameAr)} — <span class="gold-text">${s.price} ${db.settings.currency}</span></span><button onclick="deleteService('${s.id}')" class="text-xs text-rose-400 font-bold">✕</button></div>`).join('')}</div></div>` : ''}
-          ${state.adminTab === 'barbers' ? `<div class="luxury-card p-6 space-y-4"><form onsubmit="addBarber(event)" class="flex gap-2"><input id="bar-name" required placeholder="Nom du barbier" class="flex-1 px-3 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-xs" /><button class="gold-btn px-5 rounded-xl text-xs">+</button></form><div class="space-y-2">${db.barbers.map(b => `<div class="flex items-center justify-between p-3.5 rounded-xl bg-obsidian border border-zinc-800"><span class="text-sm font-bold">${esc(b.name)}</span><button onclick="deleteBarber('${b.id}')" class="text-xs text-rose-400 font-bold">✕</button></div>`).join('')}</div></div>` : ''}
-          ${state.adminTab === 'settings' ? `<form onsubmit="saveSettings(event)" class="luxury-card p-6 grid sm:grid-cols-2 gap-4"><div><label class="block text-xs font-bold text-zinc-300 mb-1">${t.lblShopName}</label><input id="set-shop" value="${esc(db.settings.shopName)}" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" /></div><div><label class="block text-xs font-bold text-zinc-300 mb-1">${t.lblCity}</label><input id="set-city" value="${esc(db.settings.city)}" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" /></div><div><label class="block text-xs font-bold text-zinc-300 mb-1">${t.lblPhoneShop}</label><input id="set-phone" value="${esc(db.settings.phone)}" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" /></div><div><label class="block text-xs font-bold text-zinc-300 mb-1">${t.lblNtfyTopic}</label><div class="flex gap-2"><input id="set-ntfy" value="${esc(db.settings.ntfyTopic || '')}" placeholder="${t.phNtfyTopic}" class="flex-1 px-3 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" /><button type="button" onclick="testNtfyFromSettings()" class="px-3.5 rounded-xl bg-gold-500/15 border border-gold-500/40 text-xs font-bold text-gold-300">${t.btnTestNtfy}</button></div></div><div><label class="block text-xs font-bold text-zinc-300 mb-1">${t.lblOpenHour}</label><input id="set-open" type="number" value="${db.settings.openHour}" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" /></div><div><label class="block text-xs font-bold text-zinc-300 mb-1">${t.lblCloseHour}</label><input id="set-close" type="number" value="${db.settings.closeHour}" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" /></div><div><label class="block text-xs font-bold text-zinc-300 mb-1">${t.lblInterval}</label><input id="set-interval" type="number" value="${db.settings.slotInterval}" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" /></div><div><label class="block text-xs font-bold text-zinc-300 mb-1">${t.lblNewPass}</label><input id="set-pass" type="password" placeholder="••••••••" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" /></div><button class="gold-btn py-3 rounded-xl text-sm sm:col-span-2">${t.btnSaveSettings}</button></form>` : ''}
-        </div>`;
-    }
-
-    async function updateBookingStatus(id, status) {
-      const db = loadDB(); const t = I18N[getLang()];
-      const b = db.bookings.find(x => x.id === id);
-      if (!b) return;
-      b.status = status;
-      const title = status === 'ACCEPTED' ? t.notifAccepted : t.notifRefused;
-      pushNotification(db, `${title} — ${b.clientName}`, `${b.serviceName} • ${b.date} ${b.time}`, 'client', b.id);
-      saveDB(db, { event: 'BOOKING_STATUS', bookingId: id, status });
-      if (db.settings.ntfyTopic) {
-        await sendNtfyAlert(db.settings.ntfyTopic, `${title} - ${db.settings.shopName}`, `${b.clientName} (${b.clientPhone}) • ${b.serviceName} • ${b.date} ${b.time}`);
-      }
-      renderAdmin();
-    }
-
-    function deleteBooking(id) {
-      const db = loadDB();
-      const beforeLen = db.bookings.length;
-      db.bookings = db.bookings.filter(x => x.id !== id);
-      if (db.bookings.length === beforeLen) return;
-      localStorage.setItem(DB_KEY, JSON.stringify(db));
-      saveDB(db, { event: 'BOOKING_DELETED', bookingId: id });
-      renderAdmin();
-      showToast(getLang() === 'ar' ? 'تم حذف الحجز' : 'Réservation supprimée', '', 'success');
-    }
-
-    function addService(e) { e.preventDefault(); const db = loadDB(); db.services.push({ id: 'srv-' + Date.now(), nameFr: document.getElementById('srv-fr').value.trim(), nameAr: document.getElementById('srv-ar').value.trim(), duration: 30, price: Number(document.getElementById('srv-price').value), active: true }); saveDB(db); renderAdmin(); }
-    function deleteService(id) { const db = loadDB(); db.services = db.services.filter(s => s.id !== id); saveDB(db); renderAdmin(); }
-    function addBarber(e) { e.preventDefault(); const db = loadDB(); db.barbers.push({ id: 'bar-' + Date.now(), name: document.getElementById('bar-name').value.trim(), roleFr: 'Barbier', roleAr: 'حلاق', active: true }); saveDB(db); renderAdmin(); }
-    function deleteBarber(id) { const db = loadDB(); db.barbers = db.barbers.filter(b => b.id !== id); saveDB(db); renderAdmin(); }
-
-    async function testNtfyFromSettings() {
-      const db = loadDB();
-      const inputTopic = (document.getElementById('set-ntfy')?.value || '').trim();
-      const topic = inputTopic || (db.settings.ntfyTopic || '').trim();
-      const isAr = getLang() === 'ar';
-      if (!topic) {
-        showToast(isAr ? 'أدخل موضوع ntfy.sh أولاً' : 'Entrez un sujet ntfy.sh d\'abord', '', 'danger');
-        return;
-      }
-      const ok = await sendNtfyAlert(topic, db.settings.shopName, isAr ? 'إشعار تجريبي من لوحة الإدارة' : 'Notification test depuis le panneau admin');
-      showToast(ok ? (isAr ? 'تم إرسال الإشعار التجريبي' : 'Notification test envoyée') : (isAr ? 'فشل الإرسال' : 'Échec de l\'envoi'), topic, ok ? 'success' : 'danger');
-    }
-
-    function saveSettings(e) {
-      e.preventDefault(); const db = loadDB();
-      db.settings.shopName = document.getElementById('set-shop').value.trim() || db.settings.shopName;
-      db.settings.city = document.getElementById('set-city').value.trim() || db.settings.city;
-      db.settings.phone = document.getElementById('set-phone').value.trim() || db.settings.phone;
-      db.settings.ntfyTopic = document.getElementById('set-ntfy').value.trim();
-      db.settings.openHour = Number(document.getElementById('set-open').value) || 9;
-      db.settings.closeHour = Number(document.getElementById('set-close').value) || 20;
-      db.settings.slotInterval = Number(document.getElementById('set-interval').value) || 30;
-      const np = document.getElementById('set-pass').value.trim();
-      if (np) db.settings.adminPassword = np;
-      saveDB(db, { event: 'SETTINGS_UPDATED' });
-      showToast(I18N[getLang()].settingsSaved, '', 'success');
-    }
-
-    function openQrModal() {
-      const url = `${location.origin}${location.pathname}#book`;
-      document.getElementById('qr-url-text').textContent = url;
-      const box = document.getElementById('qr-code-box');
-      box.innerHTML = '';
-      new QRCode(box, { text: url, width: 180, height: 180 });
-      document.getElementById('qr-modal').classList.remove('hidden');
-    }
-    function closeQrModal() { document.getElementById('qr-modal').classList.add('hidden'); }
-    function copyQrLink() { navigator.clipboard?.writeText(document.getElementById('qr-url-text').textContent); showToast(I18N[getLang()].copied, '', 'success'); }
-    function esc(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
-
-    window.addEventListener('hashchange', renderRoute);
-    window.addEventListener('storage', (e) => { if (e.key === DB_KEY) handleExternalUpdate({ event: 'STORAGE' }); });
-    if (channel) channel.onmessage = (ev) => { if (ev.data?.type === 'DB_UPDATED') handleExternalUpdate(ev.data.meta); };
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-
-    state.lastNotifCount = loadDB().notifications.length;
-    renderRoute();
-    pullFromCloud();
-    setInterval(pullFromCloud, 4000);
   </script>
 </body>
 </html>
