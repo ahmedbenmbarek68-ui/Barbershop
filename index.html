@@ -727,7 +727,7 @@
                     <div class="flex flex-wrap gap-2">
                       <button type="button" onclick="updateBookingStatus('${b.id}','ACCEPTED')" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold">${t.btnAccept}</button>
                       <button type="button" onclick="updateBookingStatus('${b.id}','REFUSED')" class="px-3.5 py-2 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold">${t.btnRefuse}</button>
-                      <button type="button" onclick="event.stopPropagation(); deleteBooking('${b.id}');" class="px-3 py-2 rounded-xl bg-zinc-900 text-rose-300 border border-rose-500/30 text-xs font-bold hover:bg-rose-500/20">✕ ${t.btnDelete}</button>
+                      <button type="button" onclick="event.stopPropagation(); deleteBooking('${b.id}');" class="px-3.5 py-2 rounded-xl bg-zinc-900 text-rose-300 border border-rose-500/30 text-xs font-bold hover:bg-rose-500/20">✕ ${t.btnDelete}</button>
                     </div>
                   </div>`).join('') : `<p class="text-sm text-zinc-500 text-center py-6">${t.noBookings}</p>`}
               </div>
