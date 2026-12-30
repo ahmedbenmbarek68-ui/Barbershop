@@ -985,8 +985,11 @@
 
     function deleteBooking(id) {
       const db = loadDB(), isAr = getLang() === 'ar';
-      db.bookings = (db.bookings || []).filter(b => b.id !== id);
-      saveDB(db, { event: 'BOOKING_DELETED', id });
+      db.bookings = (db.bookings || []).filter(b => String(b.id) !== String(id));
+      cloudCache = db;
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+      if (syncChannel) syncChannel.postMessage({ type: 'SYNC', meta: { event: 'BOOKING_DELETED', id }, ts: Date.now() });
+      pushCloudDB(db, { event: 'BOOKING_DELETED', id });
       showToast(isAr ? 'تم حذف الحجز' : 'RDV supprimé', '', 'gold');
       renderAdminDashboard();
     }
@@ -1021,9 +1024,10 @@
       document.getElementById('admin-bookings-list').innerHTML = filteredBookings.length
         ? filteredBookings.map(b => {
             const st = stMap[b.status] || stMap.pending;
+            const safeId = String(b.id).replace(/'/g, '');
             return `
-              <div class="relative p-4 rounded-2xl bg-obsidian border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <button type="button" onclick="deleteBooking('${b.id}')" aria-label="${esc(t.btnDelete)}" title="${esc(t.btnDelete)}" class="absolute top-3 right-3 w-8 h-8 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-200 hover:bg-rose-500/35 text-sm font-black flex items-center justify-center transition z-10">✕</button>
+              <div data-booking-id="${esc(safeId)}" class="relative p-4 rounded-2xl bg-obsidian border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <button type="button" onclick="event.stopPropagation(); deleteBooking('${safeId}');" aria-label="${esc(t.btnDelete)}" title="${esc(t.btnDelete)}" class="absolute top-3 right-3 w-8 h-8 rounded-xl bg-rose-500/25 border border-rose-500/50 text-rose-200 hover:bg-rose-500/40 text-sm font-black flex items-center justify-center transition z-20 cursor-pointer">✕</button>
                 <div class="space-y-1 pr-10">
                   <div class="flex items-center gap-2 flex-wrap">
                     <span class="font-extrabold text-white text-sm">${esc(b.clientName)}</span>
@@ -1033,9 +1037,9 @@
                   <p class="text-xs text-zinc-400">${esc(b.serviceName)} • ${esc(b.barberName)} • ${esc(b.date)} • <span class="text-gold-300 font-bold">${esc(b.time)}</span> (${b.price} ${esc(db.settings.currency)})</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
-                  ${b.status !== 'accepted' ? `<button onclick="decideBooking('${b.id}','accepted')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold hover:bg-emerald-500/30">${t.btnAccept}</button>` : ''}
-                  ${b.status !== 'rejected' ? `<button onclick="decideBooking('${b.id}','rejected')" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold hover:bg-rose-500/30">${t.btnReject}</button>` : ''}
-                  <button type="button" onclick="deleteBooking('${b.id}')" class="px-3 py-1.5 rounded-xl bg-zinc-900 text-rose-300 border border-rose-500/30 text-xs font-bold hover:bg-rose-500/20">✕ ${t.btnDelete}</button>
+                  ${b.status !== 'accepted' ? `<button type="button" onclick="decideBooking('${safeId}','accepted')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold hover:bg-emerald-500/30">${t.btnAccept}</button>` : ''}
+                  ${b.status !== 'rejected' ? `<button type="button" onclick="decideBooking('${safeId}','rejected')" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold hover:bg-rose-500/30">${t.btnReject}</button>` : ''}
+                  <button type="button" onclick="event.stopPropagation(); deleteBooking('${safeId}');" class="px-3 py-1.5 rounded-xl bg-zinc-900 text-rose-300 border border-rose-500/30 text-xs font-bold hover:bg-rose-500/20 cursor-pointer">✕ ${t.btnDelete}</button>
                 </div>
               </div>
             `;
