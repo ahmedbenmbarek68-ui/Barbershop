@@ -1,90 +1,119 @@
-const functions = require("firebase-functions");
-const admin = require("firebase-admin");
-const twilio = require("twilio");
-
-admin.initializeApp();
-
-// إعدادات Twilio (متغيرات بيئة للحماية)
-const accountSid = process.env.TWILIO_ACCOUNT_SID;
-const authToken = process.env.TWILIO_AUTH_TOKEN;
-const twilioPhone = process.env.TWILIO_PHONE_NUMBER;
-const ownerPhone = "+21629481420"; // رقم صاحب المحل
-
-const client = twilio(accountSid, authToken);
-
-// دالة مساعدة لتنسيق الأرقام التونسية (+216)
-function formatTunisianPhone(phone) {
-  const digits = String(phone || "").replace(/\D/g, "");
-  if (!digits) return "";
-  if (digits.startsWith("216")) return "+" + digits;
-  if (digits.length === 8) return "+216" + digits;
-  return "+" + digits;
-}
-
-// 1) عند إضافة حجز جديد -> إرسال SMS لصاحب المحل
-exports.onBookingCreated = functions.database
-  .ref("/edam_barber_db/bookings/{bookingIndex}")
-  .onCreate(async (snapshot) => {
-    const booking = snapshot.val();
-    if (!booking) return null;
-
-    const smsBody =
-      `حجز جديد - Edam Barber\n` +
-      `الزبون: ${booking.clientName} (${booking.clientPhone})\n` +
-      `الخدمة: ${booking.serviceName}\n` +
-      `الموعد: ${booking.date} الساعة ${booking.time}`;
-
-    try {
-      await client.messages.create({
-        body: smsBody,
-        from: twilioPhone,
-        to: ownerPhone,
-      });
-      console.log("SMS sent to owner successfully.");
-    } catch (err) {
-      console.error("Failed to send SMS to owner:", err);
-    }
-    return null;
-  });
-
-// 2) عند قبول أو رفض الحجز -> إرسال SMS للزبون
-exports.onBookingUpdated = functions.database
-  .ref("/edam_barber_db/bookings/{bookingIndex}")
-  .onUpdate(async (change) => {
-    const before = change.before.val();
-    const after = change.after.val();
-
-    if (!before || !after || before.status === after.status) return null;
-
-    const clientPhone = formatTunisianPhone(after.clientPhone);
-    if (!clientPhone) {
-      console.log("No valid phone number for this client.");
-      return null;
+<!-- ... existing code ... -->
+    <div id="admin-dashboard" class="hidden flex-1 flex flex-col">
+      <!-- ... existing code ... -->
+      <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+        <!-- ... existing code ... -->
+        <section id="tab-settings" class="admin-panel hidden">
+          <div class="luxury-card p-6 space-y-4 max-w-2xl">
+            <h2 id="admin-settings-heading" class="text-lg font-black text-white"></h2>
+            <div><label id="lbl-set-name" class="block text-xs font-bold text-zinc-300 mb-1.5"></label><input id="set-shop-name" type="text" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" /></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div><label id="lbl-set-phone" class="block text-xs font-bold text-zinc-300 mb-1.5"></label><input id="set-phone" type="text" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" /></div>
+              <div><label id="lbl-set-curr" class="block text-xs font-bold text-zinc-300 mb-1.5"></label><input id="set-currency" type="text" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" /></div>
+            </div>
+            <div><label id="lbl-set-addr" class="block text-xs font-bold text-zinc-300 mb-1.5"></label><input id="set-address" type="text" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" /></div>
+            <div><label id="lbl-set-ntfy" class="block text-xs font-bold text-zinc-300 mb-1.5"></label><input id="set-ntfy-topic" type="text" placeholder="edam-barber-rades-9182" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" /></div>
+            <div>
+              <label id="lbl-set-sms-webhook" class="block text-xs font-bold text-zinc-300 mb-1.5">SMS Webhook URL (لإرسال SMS تلقائي لك وللزبون)</label>
+              <input id="set-sms-webhook" type="url" placeholder="https://your-cloud-function-url/sendSms" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" />
+            </div>
+            <div><label id="lbl-set-pass" class="block text-xs font-bold text-zinc-300 mb-1.5"></label><input id="set-password" type="password" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-zinc-800 text-sm" /></div>
+            <button onclick="saveAdminSettings()" id="btn-save-settings" class="gold-btn px-6 py-3 rounded-xl text-sm"></button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <!-- ... existing code ... -->
+    const DEFAULT_DB = {
+      settings: {
+        shopName: 'BARBER SHOP - Edam Masmoudi', phone: '+216 55 000 000', address: 'Tunisie • Radès', currency: 'DT',
+        ntfyTopic: '',
+        smsWebhookUrl: '',
+        openTime: '09:00', closeTime: '21:00', slotDuration: 30, daysOff: [0], adminPassword: 'edam2026',
+        heroBadge: '✂️ Prise de rendez-vous en ligne • Service VIP', heroTitle: 'Votre style, notre précision',
+        heroSubtitle: 'Découvrez nos services et tarifs, choisissez votre barbier préféré et l\'horaire qui vous convient, puis réservez en un clic.',
+        isOpen: true, showPwaBanner: true
+      },
+      // ... existing code ...
+    };
+    // ... existing code ...
+    async function sendNtfyAlert(topic, title, body) {
+      const cleanTopic = String(topic || '').trim().replace(/^\/+|\/+$/g, '');
+      if (!cleanTopic) return;
+      try {
+        await fetch(`https://ntfy.sh/${encodeURIComponent(cleanTopic)}`, {
+          method: 'POST',
+          headers: { 'Title': title, 'Priority': 'high' },
+          body
+        });
+      } catch (_) {}
     }
 
-    let smsBody = "";
-
-    if (after.status === "ACCEPTED") {
-      smsBody =
-        `Edam Barber: مرحباً ${after.clientName}، تم قبول موعدك بنجاح!\n` +
-        `الخدمة: ${after.serviceName}\n` +
-        `التاريخ: ${after.date} الساعة ${after.time}`;
-    } else if (after.status === "REFUSED") {
-      smsBody =
-        `Edam Barber: مرحباً ${after.clientName}، نعتذر منك، الموعد يوم ${after.date} الساعة ${after.time} غير متاح حالياً.`;
-    } else {
-      return null;
+    function formatSmsPhone(rawPhone) {
+      let digits = String(rawPhone || '').replace(/[^\d]/g, '');
+      if (!digits) return '';
+      if (digits.length === 8) return '+216' + digits;
+      if (digits.startsWith('216')) return '+' + digits;
+      return '+' + digits;
     }
 
-    try {
-      await client.messages.create({
-        body: smsBody,
-        from: twilioPhone,
-        to: clientPhone,
-      });
-      console.log("SMS sent to client successfully:", clientPhone);
-    } catch (err) {
-      console.error("Failed to send SMS to client:", err);
+    async function sendSmsAlert(webhookUrl, toPhone, message, meta = {}) {
+      const cleanUrl = String(webhookUrl || '').trim();
+      const formattedTo = formatSmsPhone(toPhone);
+      if (!cleanUrl || !formattedTo || !message) return false;
+      try {
+        const res = await fetch(cleanUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ to: formattedTo, message, ...meta })
+        });
+        return res.ok;
+      } catch (_) {
+        return false;
+      }
     }
-    return null;
-  });
+
+    function notifyClientSms(bookingId, status) {
+      const db = loadDB(), t = I18N[getLang()];
+      const b = db.bookings.find(x => x.id === bookingId);
+      if (!b) return;
+      const phone = formatSmsPhone(b.clientPhone);
+      const text = status === 'accepted' ? t.waAccept(b, db.settings.shopName) : t.waReject(b, db.settings.shopName);
+      window.location.href = `sms:${phone}?body=${encodeURIComponent(text)}`;
+    }
+    // ... existing code ...
+    function submitBooking(e) {
+      e.preventDefault();
+      const isAr = getLang() === 'ar';
+      if (!selectedSlot) { showToast(isAr ? 'تنبيه' : 'Attention', isAr ? 'يرجى اختيار وقت متاح.' : 'Veuillez choisir un horaire.', 'danger'); return; }
+      const db = loadDB(), srv = db.services.find(s => s.id === document.getElementById('booking-service').value), brb = db.barbers.find(b => b.id === document.getElementById('booking-barber').value);
+      const booking = { id: 'b-' + Date.now(), clientId: getClientId(), clientName: document.getElementById('client-name').value.trim(), clientPhone: document.getElementById('client-phone').value.trim(), serviceId: srv.id, serviceName: srv.name, price: srv.price, barberId: brb.id, barberName: brb.name, date: document.getElementById('booking-date').value, time: selectedSlot, status: 'pending', createdAt: new Date().toISOString() };
+      db.bookings.unshift(booking); saveDB(db, { event: 'NEW_BOOKING', booking });
+      sendNtfyAlert(db.settings.ntfyTopic, db.settings.shopName, `${booking.clientName} - ${booking.serviceName} (${booking.date} ${booking.time})`);
+      const ownerSmsText = `${db.settings.shopName}: حجز جديد من ${booking.clientName} (${booking.clientPhone}) - ${booking.serviceName} يوم ${booking.date} الساعة ${booking.time}`;
+      sendSmsAlert(db.settings.smsWebhookUrl, db.settings.phone, ownerSmsText, { type: 'NEW_BOOKING', booking });
+      playBell(660);
+      showToast(isAr ? 'تم الإرسال' : 'Demande envoyée', isAr ? 'تم إرسال طلب حجزك.' : 'Demande envoyée.', 'success');
+      switchClientTab('my');
+    }
+    // ... existing code ...
+    function decideBooking(id, status) {
+      const db = loadDB(), isAr = getLang() === 'ar', t = I18N[getLang()], b = db.bookings.find(x => x.id === id);
+      if (!b) return;
+      b.status = status; saveDB(db, { event: 'BOOKING_DECISION', booking: b }); playBell(status === 'accepted' ? 920 : 420);
+      const clientSmsText = status === 'accepted' ? t.waAccept(b, db.settings.shopName) : t.waReject(b, db.settings.shopName);
+      sendSmsAlert(db.settings.smsWebhookUrl, b.clientPhone, clientSmsText, { type: 'BOOKING_DECISION', status, booking: b });
+      showToast(status === 'accepted' ? (isAr ? 'مقبول' : 'Accepté') : (isAr ? 'مرفوض' : 'Refusé'), b.clientName, status === 'accepted' ? 'success' : 'danger');
+      renderAdminDashboard();
+    }
+    // ... existing code ...
+      document.getElementById('admin-bookings-list').innerHTML = filteredBookings.length
+        ? filteredBookings.map(b => { const st = stMap[b.status] || stMap.pending; return `<div class="p-4 rounded-2xl bg-obsidian border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div class="space-y-1"><div class="flex items-center gap-2 flex-wrap"><span class="font-extrabold text-white text-sm">${esc(b.clientName)}</span><span class="text-xs text-zinc-400">${esc(b.clientPhone)}</span><span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${st.cls}">${st.label}</span></div><p class="text-xs text-zinc-400">${esc(b.serviceName)} • ${esc(b.barberName)} • ${esc(b.date)} • <span class="text-gold-300 font-bold">${esc(b.time)}</span> (${b.price} ${esc(db.settings.currency)})</p></div><div class="flex flex-wrap items-center gap-2 shrink-0">${b.status !== 'accepted' ? `<button onclick="decideBooking('${b.id}','accepted')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold hover:bg-emerald-500/30">${t.btnAccept}</button>` : ''}${b.status !== 'rejected' ? `<button onclick="decideBooking('${b.id}','rejected')" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold hover:bg-rose-500/30">${t.btnReject}</button>` : ''}<button onclick="notifyClientSms('${b.id}','${b.status === 'rejected' ? 'rejected' : 'accepted'}')" class="px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30 text-xs font-bold hover:bg-sky-500/25">📩 SMS</button><button onclick="notifyClientWhatsapp('${b.id}','${b.status === 'rejected' ? 'rejected' : 'accepted'}')" class="px-3 py-1.5 rounded-xl bg-gold-500/15 text-gold-300 border border-gold-500/30 text-xs font-bold hover:bg-gold-500/25">${t.btnWhatsapp}</button></div></div>`; }).join('')
+        : `<p class="text-sm text-zinc-400 text-center py-6">${t.noAdminBookings}</p>`;
+    // ... existing code ...
+      document.getElementById('set-ntfy-topic').value = db.settings.ntfyTopic || '';
+      document.getElementById('set-sms-webhook').value = db.settings.smsWebhookUrl || '';
+    // ... existing code ...
+    function saveAdminSettings() { const db = loadDB(); db.settings.shopName = document.getElementById('set-shop-name').value.trim() || db.settings.shopName; db.settings.phone = document.getElementById('set-phone').value.trim(); db.settings.address = document.getElementById('set-address').value.trim(); db.settings.currency = document.getElementById('set-currency').value.trim() || 'DT'; db.settings.ntfyTopic = document.getElementById('set-ntfy-topic').value.trim(); db.settings.smsWebhookUrl = document.getElementById('set-sms-webhook').value.trim(); const np = document.getElementById('set-password').value.trim(); if (np) db.settings.adminPassword = np; saveDB(db, { event: 'SETTINGS_UPDATED' }); document.getElementById('set-password').value = ''; showToast('OK', '', 'success'); }
+    // ... existing code ...
